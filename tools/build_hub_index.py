@@ -32,7 +32,7 @@ def http_get(url, headers=None, limit=None):
 
 def fetch_rows(base, key, getter=http_get):
     q = urllib.parse.urlencode({
-        "select": "id,title,slug,category,pricing_model,package_url,sha256_hash,description,pkg_id,pkg_version,pkg_license,pkg_kind,images,created_at,profiles(username)",
+        "select": "id,title,slug,category,pricing_model,package_url,sha256_hash,description,pkg_id,pkg_version,pkg_license,pkg_kind,images,status,created_at,profiles(username)",
         "order": "created_at.desc", "limit": "1000"})
     data = getter(base.rstrip("/") + "/rest/v1/creations?" + q, {"apikey": key, "Authorization": "Bearer " + key})
     rows = json.loads(data)
@@ -154,6 +154,8 @@ def build(rows, base, getter=http_get, allow=allowed_download, reviews=None, pre
         author = ((row.get("profiles") or {}).get("username")) or entry["author"]
         entry.update({"author": author[:60], "sha256": sha, "download": url,
                       "description": (row.get("description") or entry["description"])[:600]})
+        if row.get("status") in ("wip", "beta", "complete"):
+            entry["status"] = row["status"]                       # how finished the creator says it is
         entry.update(review_fields((reviews or {}).get(str(row.get("id")))))
         # the pictures in the game: the ones from the website (the first is the cover), else the package's own icon.png
         pics = website_images(row, base, getter) or ([(icon, "png")] if icon else [])

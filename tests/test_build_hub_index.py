@@ -115,6 +115,10 @@ H.write_icons(fold, {"a": [(PNG, "png")]})
 check(sorted(os.listdir(fold)) == ["a-1.png"], "pictures of things no longer listed (and extra ones) are removed")
 H.write_icons(fold, {"a": None})
 check(sorted(os.listdir(fold)) == ["a-1.png"], "None keeps the pictures already there")
+# status: wip / beta / complete is passed on, anything else is ignored
+c9, _ = H.build([row(ST + "u1/a.bsmod", title="Cool", status="beta")], BASE, getter, H.allowed_download)
+c10, _ = H.build([row(ST + "u1/a.bsmod", title="Cool", status="hacked<script>")], BASE, getter, H.allowed_download)
+check(c9 and c9[0].get("status") == "beta" and c10 and "status" not in c10[0], "status is listed when it is wip/beta/complete, ignored otherwise")
 # the whole program, with a fake database
 out = os.path.join(tempfile.mkdtemp(), "index.json")
 H.fetch_rows = lambda base, key, getter=None: rows

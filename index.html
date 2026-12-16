@@ -306,6 +306,12 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <select id="hub-status-filter" onchange="renderHubItems()" aria-label="Filter by status" class="px-2.5 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white">
+            <option value="all">Any status</option>
+            <option value="complete">Complete</option>
+            <option value="beta">Beta</option>
+            <option value="wip">Work in progress</option>
+          </select>
           <input id="hub-search-input" oninput="renderHubItems()" type="text" placeholder="Search creations..." class="px-3.5 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white focus:border-amberforge-400 focus:outline-none w-48 sm:w-64" />
         </div>
       </div>
@@ -518,6 +524,14 @@
           <input id="edit-title" type="text" required maxlength="64" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
         </div>
         <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Status</label>
+          <select id="edit-status" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
+            <option value="complete">Complete - finished and ready to use</option>
+            <option value="beta">Beta - works, still being tested</option>
+            <option value="wip">Work in progress - expect bugs and changes</option>
+          </select>
+        </div>
+        <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Description</label>
           <textarea id="edit-desc" rows="5" maxlength="2000" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white"></textarea>
         </div>
@@ -575,6 +589,15 @@
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Package (.bsmod for mods, texture packs and games / .png for skins)</label>
           <input id="pub-package-file" type="file" onchange="onPackageChosen(this)" accept=".bsmod,.zip,.bspack,.bsm,.png,application/zip,application/octet-stream" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slatevoxel-800 file:text-white hover:file:bg-slatevoxel-700" />
           <div id="pub-check" class="mt-1.5 text-xs text-slate-400" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Status</label>
+          <select id="pub-status" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
+            <option value="complete">Complete - finished and ready to use</option>
+            <option value="beta">Beta - works, still being tested</option>
+            <option value="wip">Work in progress - expect bugs and changes</option>
+          </select>
         </div>
 
         <div>
@@ -834,6 +857,7 @@
           sha256: row.sha256_hash,
           downloads: row.downloads || 0,
           images: Array.isArray(row.images) ? row.images : [],
+          status: STATUS_INFO[row.status] ? row.status : 'complete',
           description: row.description || `A BlockSmith ${row.category} package (SHA-256 ${row.sha256_hash ? row.sha256_hash.slice(0, 12) : '?'}).`
         }));
       }
@@ -1875,6 +1899,8 @@
 
       const filtered = appState.hub.items.filter(item => {
         if (appState.hub.category !== 'all' && item.category !== appState.hub.category) return false;
+        const sf = document.getElementById('hub-status-filter')?.value || 'all';
+        if (sf !== 'all' && (item.status || 'complete') !== sf) return false;
         if (query && !item.title.toLowerCase().includes(query) && !item.author.toLowerCase().includes(query)) return false;
         return true;
       });
@@ -1898,7 +1924,7 @@
             <div class="space-y-2">
               ${galleryHtml(item)}
               <div class="flex items-center justify-between gap-2">
-                <span class="px-2 py-0.5 rounded bg-slatevoxel-850 border border-slatevoxel-700 text-[10px] font-mono uppercase text-prismcyan-300">${escapeHtml(item.category)}</span>
+                <span class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-slatevoxel-850 border border-slatevoxel-700 text-[10px] font-mono uppercase text-prismcyan-300">${escapeHtml(item.category)}</span>${statusBadge(item.status)}</span>
                 <span class="px-2 py-0.5 rounded bg-amberforge-500/15 border border-amberforge-500/40 text-[10px] font-mono font-bold text-amberforge-300">${escapeHtml(item.license || 'Free')}${item.version ? ' &bull; v' + escapeHtml(item.version) : ''}</span>
               </div>
               <h3 class="font-display text-lg font-bold text-white">${escapeHtml(item.title)}</h3>
@@ -1936,7 +1962,7 @@
       }
       grid.innerHTML = mine.map(item => `
         <div class="voxel-panel rounded-2xl p-4 space-y-1.5">
-          <div class="text-[10px] font-mono uppercase text-amberforge-400">${escapeHtml(item.category)} &bull; ${item.downloads || 0} downloads</div>
+          <div class="text-[10px] font-mono uppercase text-amberforge-400">${escapeHtml(item.category)} &bull; ${item.downloads || 0} downloads &nbsp;${statusBadge(item.status)}</div>
           <div class="font-bold text-sm text-white">${escapeHtml(item.title)}</div>
           <p class="text-xs text-slate-400">${escapeHtml(item.description || '')}</p>
           ${galleryHtml(item)}
@@ -1982,6 +2008,7 @@
       const title = document.getElementById('pub-title').value.trim();
       const category = document.getElementById('pub-category').value;
       const description = document.getElementById('pub-desc').value.trim();
+      const status = STATUS_INFO[document.getElementById('pub-status')?.value] ? document.getElementById('pub-status').value : 'complete';
       const pkgFile = document.getElementById('pub-package-file')?.files?.[0] || null;
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString(36);
 
@@ -2035,6 +2062,7 @@
           description,
           ...(pkgMeta ? { pkg_id: pkgMeta.id, pkg_version: pkgMeta.version, pkg_license: pkgMeta.license, pkg_kind: pkgMeta.kind } : {})
         }).eq('id', inserted.id);
+        await supabaseClient.from('creations').update({ status }).eq('id', inserted.id);     // (own call: a database without supabase_status.sql still keeps the description)
 
         appState.hub.items.unshift({
           id: inserted.id,
@@ -2048,6 +2076,7 @@
           packageUrl,
           sha256: sha256Hash,
           downloads: 0,
+          status,
           description
         });
 
@@ -2086,6 +2115,7 @@
       editState.id = id; editState.list = (item.images || []).map(u => ({ url: u })); editState.pkg = null; editState.pkgMeta = null;
       document.getElementById('edit-title').value = item.title;
       document.getElementById('edit-desc').value = item.description || '';
+      document.getElementById('edit-status').value = item.status || 'complete';
       document.getElementById('edit-package').value = '';
       document.getElementById('edit-add-images').value = '';
       document.getElementById('edit-check').textContent = '';
@@ -2138,7 +2168,7 @@
       btn.disabled = true; btn.textContent = 'Saving...';
       try {
         const uid = appState.user.id;
-        const patch = { title: document.getElementById('edit-title').value.trim(), description: document.getElementById('edit-desc').value.trim() };
+        const patch = { title: document.getElementById('edit-title').value.trim(), description: document.getElementById('edit-desc').value.trim(), status: document.getElementById('edit-status').value };
         if (!patch.title) throw new Error('The title cannot be empty.');
         // new screenshots
         const urls = [];
@@ -2165,8 +2195,8 @@
           if (editState.pkgMeta) Object.assign(patch, { pkg_id: editState.pkgMeta.id, pkg_version: editState.pkgMeta.version, pkg_license: editState.pkgMeta.license, pkg_kind: editState.pkgMeta.kind });
         }
         const { error: upErr } = await supabaseClient.from('creations').update(patch).eq('id', item.id);
-        if (upErr) throw new Error(`Saving failed (${upErr.message}). Has supabase_edit.sql been run?`);
-        item.title = patch.title; item.description = patch.description; item.images = urls;
+        if (upErr) throw new Error(`Saving failed (${upErr.message}). Have supabase_edit.sql and supabase_status.sql been run?`);
+        item.title = patch.title; item.description = patch.description; item.images = urls; item.status = patch.status;
         if (packageUrl) { item.packageUrl = packageUrl; item.sha256 = sha; if (editState.pkgMeta) { item.version = editState.pkgMeta.version; item.license = editState.pkgMeta.license; } }
         closeEditModal(); renderHubItems(); renderUserPublishedCreations();
         showToast('Saved.', 'success');
@@ -2189,6 +2219,17 @@
     // =========================================================================
     // DETAILS PAGE + REVIEWS
     // =========================================================================
+    // how finished a creation is: set by its creator (wip / beta / complete)
+    const STATUS_INFO = {
+      wip:      { label: 'Work in progress', short: 'WIP',      cls: 'bg-orange-500/15 border-orange-500/50 text-orange-300' },
+      beta:     { label: 'Beta',             short: 'BETA',     cls: 'bg-violet-500/15 border-violet-500/50 text-violet-300' },
+      complete: { label: 'Complete',         short: 'COMPLETE', cls: 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300' }
+    };
+    function statusBadge(status, long) {
+      const i = STATUS_INFO[status] || STATUS_INFO.complete;
+      return `<span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold uppercase ${i.cls}" title="${i.label}">${long ? i.label : i.short}</span>`;
+    }
+
     function starText(n) { n = Math.round(n); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
     function starsHtml(id) {
       const r = appState.hub.ratings[id];
@@ -2206,7 +2247,7 @@
       document.getElementById('detail-meta').innerHTML =
         `by <span class="text-slate-200 font-semibold">${escapeHtml(item.author)}</span> &bull; ${escapeHtml(item.category)}` +
         (item.version ? ` &bull; v${escapeHtml(item.version)}` : '') + (item.license ? ` &bull; ${escapeHtml(item.license)}` : '') +
-        ` &bull; ${item.downloads || 0} downloads`;
+        ` &bull; ${item.downloads || 0} downloads &bull; ${statusBadge(item.status, true)}`;
       document.getElementById('detail-body').textContent = item.description || 'No description yet.';
       const own = appState.user && item.author_id === appState.user.id;
       document.getElementById('detail-actions').innerHTML =
