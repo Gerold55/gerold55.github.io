@@ -33,8 +33,8 @@ jobs:
         run: |
           git config user.name "hub-index"; git config user.email "hub-index@users.noreply.github.com"
           for try in 1 2 3 4; do
-            if [ -z "$(git status --porcelain index.json icons)" ]; then echo "index.json unchanged"; exit 0; fi
-            git add index.json icons; git commit -m "Update index.json from the hub"
+            if [ -z "$(git status --porcelain index.json images)" ]; then echo "index.json unchanged"; exit 0; fi
+            git add -A index.json; if [ -d images ]; then git add -A images; fi; git commit -m "Update index.json from the hub"
             if git push; then exit 0; fi
             echo "push was rejected (the repo changed meanwhile): taking the newest files and building again, try $try"
             git fetch origin "$GITHUB_REF_NAME"

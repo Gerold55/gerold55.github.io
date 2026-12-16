@@ -85,17 +85,23 @@ def allowed_image(url, base):
     return u.scheme == "https" and u.hostname == b.hostname and u.path.startswith("/storage/v1/object/public/previews/")
 
 
-def cover_image(row, base, getter):
-    """the first picture the creator put on the website -> (bytes, 'png'|'jpg') or None. Never raises."""
-    for url in (row.get("images") or [])[:1]:
+MAX_IMAGES = 4
+
+
+def website_images(row, base, getter):
+    """the pictures the creator put on the website (the first MAX_IMAGES) -> [(bytes, 'png'|'jpg'), ...]. Never raises; a picture that
+    is not from this project's previews storage, is too big, or is not a PNG/JPG (WebP stays on the website) is just left out."""
+    out = []
+    for url in (row.get("images") or []):
+        if len(out) >= MAX_IMAGES: break
         try:
             if not isinstance(url, str) or not allowed_image(url, base): continue
             data = getter(url, None, MAX_IMAGE)
             kind = image_kind(data)
-            if kind: return data, kind
+            if kind: out.append((data, kind))
         except Exception:
             pass
-    return None
+    return out
 
 
 def allowed_download(url, base):
@@ -149,29 +155,32 @@ def build(rows, base, getter=http_get, allow=allowed_download, reviews=None, pre
         entry.update({"author": author[:60], "sha256": sha, "download": url,
                       "description": (row.get("description") or entry["description"])[:600]})
         entry.update(review_fields((reviews or {}).get(str(row.get("id")))))
-        # the picture in the game's card: the website cover image if there is one, else the package's own icon.png
-        pic = cover_image(row, base, getter) or ((icon, "png") if icon else None)
-        if pic and site and icons is not None:
-            icons[entry["id"]] = pic
-            entry["icon"] = site.rstrip("/") + "/icons/" + entry["id"] + "." + pic[1]
+        # the pictures in the game: the ones from the website (the first is the cover), else the package's own icon.png
+        pics = website_images(row, base, getter) or ([(icon, "png")] if icon else [])
+        if pics and site and icons is not None:
+            icons[entry["id"]] = pics
+            urls = [site.rstrip("/") + "/images/%s-%d.%s" % (entry["id"], n + 1, k) for n, (_, k) in enumerate(pics)]
+            entry["icon"] = urls[0]
+            entry["images"] = urls
         content.append(entry)
     content.sort(key=lambda e: (e["type"], e["title"].lower()))
     return content, skipped
 
 
 def write_icons(folder, icons):
-    """icons/<id>.<png|jpg> next to index.json; pictures of things no longer listed are removed; unchanged files are not rewritten"""
+    """images/<id>-<n>.<png|jpg> next to index.json; pictures of things no longer listed are removed; unchanged files are not rewritten.
+    icons[id] = [(bytes, kind), ...], or None to keep the files that are already there."""
     os.makedirs(folder, exist_ok=True)
     want = set()
-    for pid, pic in icons.items():
-        if pic is None:
-            want.update(f for f in os.listdir(folder) if f.rsplit(".", 1)[0] == pid); continue
-        data, kind = pic
-        name = pid + "." + kind
-        want.add(name)
-        path = os.path.join(folder, name)
-        if not (os.path.exists(path) and open(path, "rb").read() == data):
-            open(path, "wb").write(data)
+    for pid, pics in icons.items():
+        if pics is None:
+            want.update(f for f in os.listdir(folder) if f.rsplit("-", 1)[0] == pid); continue
+        for n, (data, kind) in enumerate(pics):
+            name = "%s-%d.%s" % (pid, n + 1, kind)
+            want.add(name)
+            path = os.path.join(folder, name)
+            if not (os.path.exists(path) and open(path, "rb").read() == data):
+                open(path, "wb").write(data)
     for f in os.listdir(folder):
         if f not in want and f.rsplit(".", 1)[-1] in ("png", "jpg"):
             os.remove(os.path.join(folder, f))
@@ -208,7 +217,7 @@ def main(argv=None):
         open(a.out, "w", encoding="utf-8", newline="\n").write(text)
  
     if a.site:
-        write_icons(os.path.join(os.path.dirname(os.path.abspath(a.out)), "icons"), icons)
+        write_icons(os.path.join(os.path.dirname(os.path.abspath(a.out)), "images"), icons)
     print("%d listed, %d skipped -> %s (%s)" % (len(content), len(skipped), a.out, "changed" if old != text else "unchanged"))
     return 0
 
