@@ -521,6 +521,159 @@
         </div>
       </div>
     </div>
+
+    <!-- SIGNED-IN VIEW: Full Player & Creator Account Dashboard -->
+    <div id="account-logged-in-view" class="hidden space-y-8">
+      <!-- 1. Profile Identity & Payout Settings Card -->
+      <section class="voxel-panel rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slatevoxel-800">
+          <div class="flex items-center gap-4">
+            <canvas id="account-avatar-canvas" width="64" height="64" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-prismcyan-500/60 bg-slatevoxel-950 pixelated shrink-0"></canvas>
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="profile-username-display" class="font-display text-2xl sm:text-3xl font-bold text-white truncate">Player</h2>
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono font-bold uppercase">BlockSmith ID Verified</span>
+              </div>
+              <p id="profile-email-display" class="text-xs sm:text-sm text-slate-400 truncate"></p>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-500 pt-0.5">
+                <span>UID: <strong id="profile-uid-display" class="text-slate-300"></strong></span>
+                <span>&bull;</span>
+                <span>Joined: <strong id="profile-joined-display" class="text-slate-300"></strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openPublishModal()" class="voxel-btn px-4 py-2.5 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
+              + Publish Creation
+            </button>
+            <button onclick="handleLogout()" class="voxel-btn px-4 py-2.5 rounded-xl bg-slatevoxel-850 hover:bg-rose-950/60 border border-slatevoxel-700 hover:border-rose-500/50 text-slate-300 hover:text-rose-200 font-bold text-xs">
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="handleSaveProfileSettings(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-6 items-end">
+          <div class="md:col-span-4">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Display Handle</label>
+            <input id="profile-edit-username" type="text" required minlength="3" maxlength="24" class="w-full px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 focus:border-prismcyan-400 focus:outline-none text-sm text-white" />
+          </div>
+          <div class="md:col-span-5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Stripe Connect Account ID (Optional Creator Payouts)</label>
+            <input id="profile-edit-stripe" type="text" placeholder="acct_1xxxxxxxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 focus:border-prismcyan-400 focus:outline-none text-sm font-mono text-white" />
+          </div>
+          <div class="md:col-span-3">
+            <button type="submit" class="voxel-btn w-full py-2.5 px-4 rounded-xl bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+              Save Profile Settings
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 2. 3D & 2D Voxel Skin Uploader & Wardrobe Locker -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Interactive 3D / 2D Skin Stage -->
+        <div class="lg:col-span-5 voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1 bg-slatevoxel-950 p-1 rounded-lg border border-slatevoxel-800 text-xs">
+              <button type="button" id="preview-mode-3d" onclick="setSkinPreviewMode('3d')" class="px-2.5 py-1 rounded bg-prismcyan-500 text-slate-950 font-bold">3D Turntable</button>
+              <button type="button" id="preview-mode-2d" onclick="setSkinPreviewMode('2d')" class="px-2.5 py-1 rounded text-slate-300 hover:text-white font-semibold">2D Paper-Doll</button>
+            </div>
+            <span id="skin-dimensions-badge" class="px-2.5 py-1 rounded bg-slatevoxel-950 border border-slatevoxel-800 text-[11px] font-mono text-prismcyan-400">64&times;64 PNG</span>
+          </div>
+
+          <div class="relative w-full h-80 sm:h-96 rounded-xl bg-slatevoxel-950 border border-slatevoxel-800 overflow-hidden cursor-grab active:cursor-grabbing">
+            <div id="three-skin-container" class="w-full h-full"></div>
+            <canvas id="skin-2d-canvas" class="hidden w-full h-full"></canvas>
+            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-slate-400 pointer-events-none">
+              <span>Drag to rotate &bull; Scroll to zoom</span>
+              <button type="button" onclick="resetSkinAngle()" class="pointer-events-auto px-2 py-0.5 rounded bg-slatevoxel-900/90 border border-slatevoxel-700 text-slate-200 hover:text-white">Reset</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <button type="button" id="btn-spin-toggle" onclick="toggleSkinSpin()" class="py-2 px-2.5 rounded-lg bg-slatevoxel-850 hover:bg-slatevoxel-800 border border-slatevoxel-700 font-semibold text-slate-200">Pause Spin</button>
+            <button type="button" id="btn-overlay-toggle" onclick="toggleSkinOverlay()" class="py-2 px-2.5 rounded-lg bg-slatevoxel-850 hover:bg-slatevoxel-800 border border-slatevoxel-700 font-semibold text-slate-200">2nd Layer: ON</button>
+            <button type="button" onclick="downloadCurrentSkinPNG()" class="py-2 px-2.5 rounded-lg bg-slatevoxel-850 hover:bg-slatevoxel-800 border border-slatevoxel-700 font-semibold text-prismcyan-400">Export PNG</button>
+          </div>
+        </div>
+
+        <!-- Right: Skin PNG Uploader, Rig Options & Saved Wardrobe Locker -->
+        <div class="lg:col-span-7 voxel-panel rounded-2xl p-6 space-y-6">
+          <div class="space-y-1">
+            <span class="text-xs font-mono text-prismcyan-400 font-bold uppercase">In-Engine Skin Sync</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Upload &amp; Equip Voxel Skin</h3>
+            <p class="text-xs text-slate-400">Supports standard 64&times;64 and legacy 64&times;32 RGBA PNG textures (max 64 KB) synced automatically to BlockSmith multiplayer servers.</p>
+          </div>
+
+          <label id="skin-dropzone" for="skin-file-input" class="block rounded-xl border-2 border-dashed border-slatevoxel-700 hover:border-prismcyan-400 bg-slatevoxel-950/70 p-5 text-center cursor-pointer transition space-y-1.5">
+            <div class="text-sm font-bold text-white">Click to select a 64&times;64 PNG skin or drag &amp; drop here</div>
+            <div class="text-xs font-mono text-slate-400">PNG format &bull; Exact 64&times;64 or 64&times;32 resolution &bull; &le; 64 KB</div>
+            <input id="skin-file-input" type="file" accept="image/png" class="hidden" />
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Skin Title</label>
+              <input id="skin-name-input" type="text" maxlength="32" placeholder="e.g. Ruin Explorer" class="w-full px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 focus:border-prismcyan-400 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Arm Rig Geometry</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="arm-classic-btn" onclick="setArmModel('classic')" class="py-2.5 px-3 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs border border-prismcyan-400">Classic (4px)</button>
+                <button type="button" id="arm-slim-btn" onclick="setArmModel('slim')" class="py-2.5 px-3 rounded-lg bg-slatevoxel-950 text-slate-300 font-semibold text-xs border border-slatevoxel-700">Slim (3px)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+            <label class="inline-flex items-center gap-2.5 text-xs font-semibold text-slate-300 cursor-pointer">
+              <input id="cape-toggle-checkbox" type="checkbox" onchange="toggleCape(this.checked)" class="w-4 h-4 rounded bg-slatevoxel-950 border-slatevoxel-700 text-prismcyan-500" />
+              <span>Enable Founders Prism Cloak in 3D Preview</span>
+            </label>
+
+            <button type="button" onclick="saveAndEquipSkin()" class="voxel-btn px-5 py-2.5 rounded-xl bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+              Upload &amp; Equip Skin
+            </button>
+          </div>
+
+          <div class="pt-4 border-t border-slatevoxel-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-mono font-bold uppercase text-slate-300">My Saved Wardrobe Locker</h4>
+              <span id="saved-skins-count" class="text-xs font-mono text-slate-400">0 skins saved</span>
+            </div>
+            <div id="saved-skins-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. My Library & Purchases -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-mono text-emerald-400 font-bold uppercase">Owned &amp; Claimed Packages</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">My Library &amp; Purchases</h3>
+          </div>
+          <span id="library-count-badge" class="px-3 py-1 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs font-mono text-slate-300">0 items</span>
+        </div>
+        <div id="my-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- 4. My Published Creations -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-mono text-amberforge-400 font-bold uppercase">Creator Studio</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">My Published Creations</h3>
+          </div>
+          <button onclick="openPublishModal()" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
+            + New Release
+          </button>
+        </div>
+        <div id="user-creations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </div>
   </main>
 
   <!-- ===================================================================== -->
@@ -1336,26 +1489,37 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
 
       if (appState.user) {
         const displayName = appState.profile.username || appState.user.email.split('@')[0];
-        pillArea.innerHTML = `
-          <button onclick="switchMainTab('account')" class="voxel-btn flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-prismcyan-500/50 text-xs sm:text-sm font-bold text-white">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span>${escapeHtml(displayName)}</span>
-          </button>
-        `;
-        loggedOutView.classList.add('hidden');
-        loggedInView.classList.remove('hidden');
+        if (pillArea) {
+          pillArea.innerHTML = `
+            <button onclick="switchMainTab('account')" class="voxel-btn flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-prismcyan-500/50 text-xs sm:text-sm font-bold text-white">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span>${escapeHtml(displayName)}</span>
+            </button>
+          `;
+        }
+        if (loggedOutView) loggedOutView.classList.add('hidden');
+        if (loggedInView) loggedInView.classList.remove('hidden');
 
-        document.getElementById('profile-username-display').textContent = displayName;
-        document.getElementById('profile-email-display').textContent = appState.user.email || '';
-        document.getElementById('profile-uid-display').textContent = appState.user.id;
+        const usernameEl = document.getElementById('profile-username-display');
+        if (usernameEl) usernameEl.textContent = displayName;
+        const emailEl = document.getElementById('profile-email-display');
+        if (emailEl) emailEl.textContent = appState.user.email || '';
+        const uidEl = document.getElementById('profile-uid-display');
+        if (uidEl) uidEl.textContent = appState.user.id;
+        const joinedEl = document.getElementById('profile-joined-display');
         const joinedDate = appState.profile.created_at || appState.user.created_at;
-        document.getElementById('profile-joined-display').textContent = joinedDate
-          ? new Date(joinedDate).toLocaleDateString()
-          : 'Active';
+        if (joinedEl) {
+          joinedEl.textContent = joinedDate
+            ? new Date(joinedDate).toLocaleDateString()
+            : 'Active';
+        }
 
-        document.getElementById('profile-edit-username').value = displayName;
-        document.getElementById('profile-edit-stripe').value = appState.profile.stripe_connect_id || '';
-        document.getElementById('cape-toggle-checkbox').checked = Boolean(appState.profile.cloak_enabled);
+        const editUserEl = document.getElementById('profile-edit-username');
+        if (editUserEl) editUserEl.value = displayName;
+        const editStripeEl = document.getElementById('profile-edit-stripe');
+        if (editStripeEl) editStripeEl.value = appState.profile.stripe_connect_id || '';
+        const capeCbEl = document.getElementById('cape-toggle-checkbox');
+        if (capeCbEl) capeCbEl.checked = Boolean(appState.profile.cloak_enabled);
 
         if (appState.profile.avatar_skin_url && !appState.skinEditor.dataUrl) {
           loadSkinFromDataUrl(appState.profile.avatar_skin_url, displayName);
@@ -1366,17 +1530,19 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         renderMyLibraryGrid();
         renderUserCreations();
       } else {
-        pillArea.innerHTML = `
-          <button onclick="switchMainTab('account')" class="voxel-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-xs sm:text-sm font-semibold text-white">
-            <svg class="w-4 h-4 text-prismcyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-            <span>Sign In / Register</span>
-          </button>
-        `;
-        loggedOutView.classList.remove('hidden');
-        loggedInView.classList.add('hidden');
+        if (pillArea) {
+          pillArea.innerHTML = `
+            <button onclick="switchMainTab('account')" class="voxel-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-xs sm:text-sm font-semibold text-white">
+              <svg class="w-4 h-4 text-prismcyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span>Sign In / Register</span>
+            </button>
+          `;
+        }
+        if (loggedOutView) loggedOutView.classList.remove('hidden');
+        if (loggedInView) loggedInView.classList.add('hidden');
       }
     }
 
