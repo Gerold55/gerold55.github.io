@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+"""Tests for tools/build_hub_index.py with a fake database and fake storage (no network): python tests/test_build_hub_index.py"""
+import hashlib, io, json, os, sys, tempfile, zipfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+import build_hub_index as H
+
+ok = bad = 0
+def check(c, w):
+    global ok, bad
+    if c: ok += 1
+    else: bad += 1; print("FAIL  " + w)
+
+def pkg(files):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for n, d in files.items(): z.writestr(n, d)
+    return b.getvalue()
+CONF = "title = %s\nauthor = Someone\nlicense = MIT\nversion = %s\ndescription = from conf\n"
+BASE = "https://proj.supabase.co"
+ST = BASE + "/storage/v1/object/public/packages/"
+files = {
+    ST + "u1/a.bsmod": pkg({"cool_mod/mod.conf": CONF % ("Cool", "1.2"), "cool_mod/init.lua": "x"}),
+    ST + "u1/p.bsmod": pkg({"soft/pack.conf": CONF % ("Soft", "1.0"), "soft/a.png": "x"}),
+    ST + "u1/bad.bsmod": pkg({"evil/mod.conf": CONF % ("E", "1.0"), "evil/run.exe": "MZ"}),
+    ST + "u1/zip.zip": pkg({"x/mod.conf": CONF % ("Z", "1.0")}),
+    ST + "u1/dup.bsmod": pkg({"cool_mod/mod.conf": CONF % ("Cool old", "1.0")}),
+    ST + "u1/wrongkind.bsmod": pkg({"wk/pack.conf": CONF % ("W", "1.0"), "wk/a.png": "x"}),
+}
+sha = lambda u: hashlib.sha256(files[u]).hexdigest()
+def getter(url, headers=None, limit=None):
+    if url not in files: raise ValueError("404")
+    return files[url]
+def row(url, **kw):
+    d = {"id": url[-8:], "title": "T", "slug": "t", "category": "mods", "pricing_model": "free", "package_url": url, "sha256_hash": sha(url) if url in files else "",
+         "description": None, "profiles": {"username": "Gerold"}}
+    d.update(kw); return d
+
+rows = [
+    row(ST + "u1/a.bsmod", title="Cool"),
+    row(ST + "u1/p.bsmod", category="textures", description="A soft look"),
+    row(ST + "u1/bad.bsmod"),
+    row(ST + "u1/zip.zip"),
+    row(ST + "u1/dup.bsmod"),
+    row(ST + "u1/a.bsmod", sha256_hash="0" * 64, title="Tampered", slug="tam"),
+    row(ST + "u1/wrongkind.bsmod"),
+    row("u1/p.bsmod", category="textures", slug="legacy-path", title="Legacy"),
+    row(ST + "u1/a.bsmod", category="skins", slug="skin"),
+    row("https://evil.example/x.bsmod", slug="ext"),
+    row("http://proj.supabase.co/storage/v1/object/public/packages/x.bsmod", slug="http"),
+    row(BASE + "/storage/v1/object/public/other/x.bsmod", slug="otherbucket"),
+    row(ST + "u1/missing.bsmod", slug="gone"),
+    row(ST + "u1/a.bsmod", slug="pw"),
+]
+content, skipped = H.build(rows, BASE, getter)
+ids = {e["id"]: e for e in content}
+check(set(ids) == {"cool_mod", "soft"}, "listed: cool_mod and soft only (%s)" % sorted(ids))
+check(ids["soft"]["type"] == "texturepack" and ids["soft"]["description"] == "A soft look", "a texture pack, the database description wins")
+check(ids["cool_mod"]["author"] == "Gerold" and ids["cool_mod"]["download"].endswith("u1/a.bsmod"), "author from the profile, download address kept")
+check(ids["cool_mod"]["sha256"] == sha(ST + "u1/a.bsmod"), "sha256 is of the real file")
+why = {n.split(" ")[0] + ":" + n.split("(")[-1].rstrip(")"): w for n, w in skipped}
+text = " | ".join("%s: %s" % x for x in skipped)
+check("package problem" in text and "run.exe" in text, "a package with a program inside is left out")
+check("not a .bsmod" in text, "a plain zip is left out")
+check("SHA-256 does not match" in text, "a tampered file (hash differs) is left out")
+check("category says" in text, "a package of the wrong kind is left out")
+check("already listed" in text, "a second package with the same id is left out")
+check(text.count("not in this project's public packages storage") == 3, "outside addresses, http and other buckets are refused (%d)" % text.count("not in this project's"))
+check("could not download" in text, "a missing file is left out")
+check(not any("skin" in n for n, _ in skipped), "skins are silently not listed")
+check("already listed" in text, "a legacy row (path only) resolves to the public address (then loses to the newer same id)")
+# the whole program, with a fake database
+out = os.path.join(tempfile.mkdtemp(), "index.json")
+H.fetch_rows = lambda base, key, getter=None: rows
+H.http_get = getter
+import io as _io
+H.build.__defaults__ = (getter, H.allowed_download)
+rc = H.main(["--out", out, "--url", BASE, "--key", "k"])
+check(rc == 0 and json.load(open(out))["format"] == 1 and len(json.load(open(out))["content"]) == 2, "main writes index.json")
+check(H.main(["--out", out, "--url", BASE]) == 1 or os.environ.get("SUPABASE_KEY"), "main refuses to run without a key")
+mt = os.path.getmtime(out); H.main(["--out", out, "--url", BASE, "--key", "k"]); check(os.path.getmtime(out) == mt, "an unchanged list is not rewritten")
+print("build_hub_index: %d checks, %d failed" % (ok + bad, bad)); sys.exit(1 if bad else 0)

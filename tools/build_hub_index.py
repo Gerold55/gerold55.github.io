@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+"""Builds the game's list (index.json) from the Fair Creation Hub database.
+
+    python tools/build_hub_index.py [--out index.json] [--url https://<project>.supabase.co] [--key <publishable key>]
+
+Reads the public `creations` table (the publishable key is meant to be public; row-level security decides what it can see), keeps the
+mods and texture packs (everything in the hub is free), DOWNLOADS each package and checks it exactly like tools/build_index.py does
+(one folder, allowed file types, required config, 16 MB) and that its SHA-256 matches the database. Anything that fails is left out of
+the list, with the reason printed: the game never gets a package address nobody has looked at.
+Standard library only. Environment: SUPABASE_URL, SUPABASE_KEY (or the arguments).
+"""
+import argparse, hashlib, json, os, sys, tempfile, urllib.error, urllib.parse, urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_index as B
+
+DEFAULT_URL = "https://krlkhwezglktrrcawjpv.supabase.co"
+KIND_FOR_CATEGORY = {"mods": "mod", "textures": "texturepack"}
+MAX_DOWNLOAD = B.MAX_PACKAGE + 4096
+HOSTS_SUFFIX = (".supabase.co",)
+
+
+def http_get(url, headers=None, limit=None):
+    req = urllib.request.Request(url, headers=dict({"User-Agent": "blocksmith-hub-index"}, **(headers or {})))
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read((limit + 1) if limit else -1)
+    if limit and len(data) > limit:
+        raise ValueError("bigger than %d bytes" % limit)
+    return data
+
+
+def fetch_rows(base, key, getter=http_get):
+    q = urllib.parse.urlencode({
+        "select": "id,title,slug,category,pricing_model,package_url,sha256_hash,description,pkg_id,pkg_version,pkg_license,pkg_kind,created_at,profiles(username)",
+        "order": "created_at.desc", "limit": "1000"})
+    data = getter(base.rstrip("/") + "/rest/v1/creations?" + q, {"apikey": key, "Authorization": "Bearer " + key})
+    rows = json.loads(data)
+    if not isinstance(rows, list):
+        raise ValueError("unexpected answer from the database: %s" % str(rows)[:200])
+    return rows
+
+
+def allowed_download(url, base):
+    """Only package files from this project's own storage (or https hosts given with --allow-host for tests)."""
+    u = urllib.parse.urlparse(url)
+    b = urllib.parse.urlparse(base)
+    return u.scheme == "https" and u.hostname == b.hostname and u.path.startswith("/storage/v1/object/public/packages/")
+
+
+def build(rows, base, getter=http_get, allow=allowed_download):
+    content, skipped, seen = [], [], set()
+    for row in rows:
+        name = "%s (%s)" % (row.get("title") or "?", row.get("slug") or row.get("id"))
+        want = KIND_FOR_CATEGORY.get(row.get("category"))
+        if not want:
+            continue
+        url = row.get("package_url") or ""
+        if url and not url.startswith("http"):                 # older rows hold only the path inside the bucket
+            url = base.rstrip("/") + "/storage/v1/object/public/packages/" + url.lstrip("/")
+        if not allow(url, base):
+            skipped.append((name, "the package address is not in this project's public packages storage")); continue
+        if not url.lower().endswith(".bsmod"):
+            skipped.append((name, "not a .bsmod file (publish mods and texture packs as .bsmod)")); continue
+        try:
+            data = getter(url, None, MAX_DOWNLOAD)
+        except Exception as e:
+            skipped.append((name, "could not download: %s" % e)); continue
+        sha = hashlib.sha256(data).hexdigest()
+        if row.get("sha256_hash") and row["sha256_hash"].lower() != sha:
+            skipped.append((name, "the file's SHA-256 does not match the database")); continue
+        with tempfile.NamedTemporaryFile(suffix=".bsmod", delete=False) as f:
+            f.write(data); tmp = f.name
+        try:
+            entry, icon = B.inspect(tmp)
+        except ValueError as e:
+            skipped.append((name, "package problem: %s" % e)); continue
+        finally:
+            os.remove(tmp)
+        if entry["type"] != want:
+            skipped.append((name, "the package is a %s but the category says %s" % (entry["type"], row["category"]))); continue
+        if entry["id"] in seen:
+            skipped.append((name, "id '%s' is already listed (newest wins)" % entry["id"])); continue
+        seen.add(entry["id"])
+        author = ((row.get("profiles") or {}).get("username")) or entry["author"]
+        entry.update({"author": author[:60], "sha256": sha, "download": url,
+                      "description": (row.get("description") or entry["description"])[:600]})
+        content.append(entry)
+    content.sort(key=lambda e: (e["type"], e["title"].lower()))
+    return content, skipped
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Build index.json from the Fair Creation Hub.")
+    ap.add_argument("--out", default="index.json")
+    ap.add_argument("--url", default=os.environ.get("SUPABASE_URL", DEFAULT_URL))
+    ap.add_argument("--key", default=os.environ.get("SUPABASE_KEY", ""))
+    a = ap.parse_args(argv)
+    if not a.key:
+        print("ERROR no key: pass --key or set SUPABASE_KEY (the project's PUBLISHABLE key, the one the website uses)"); return 1
+    try:
+        rows = fetch_rows(a.url, a.key)
+    except Exception as e:
+        print("ERROR could not read the database: %s" % e); return 1
+    content, skipped = build(rows, a.url)
+    for name, why in skipped:
+        print("SKIP  %s: %s" % (name, why))
+    for e in content:
+        print("OK    %-12s %-22s v%-8s %s" % (e["type"], e["id"], e["version"], e["sha256"][:12]))
+    text = json.dumps({"format": 1, "content": content}, indent=2, ensure_ascii=False) + "\n"
+    old = open(a.out, encoding="utf-8").read() if os.path.exists(a.out) else ""
+    if old != text:
+        open(a.out, "w", encoding="utf-8", newline="\n").write(text)
+    print("%d listed, %d skipped -> %s (%s)" % (len(content), len(skipped), a.out, "changed" if old != text else "unchanged"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

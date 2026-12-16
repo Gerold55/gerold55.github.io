@@ -6,6 +6,7 @@
   <title>BlockSmith Engine &amp; Fair Creation Hub | Open-Source C++20 Voxel Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -292,7 +293,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- VIEW 2: FAIR CREATION HUB & MARKETPLACE                               -->
+    <!-- VIEW 2: FAIR CREATION HUB (FREE DOWNLOADS)                            -->
     <!-- ===================================================================== -->
     <section id="view-hub" class="hidden space-y-8">
       <div class="voxel-panel-amber rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -302,7 +303,7 @@
           </div>
           <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white">BlockSmith Fair Creation Hub</h1>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Creators retain 100% copyright and share <strong>Free &amp; Open Source</strong> or <strong>Pay-What-You-Want / Donation</strong> packages backed by hardened RLS database verification.
+            Everything here is <strong>free</strong>. Creators keep their copyright and pick a license; anyone can download a mod, texture pack or game without an account. Sign in only to publish.
           </p>
         </div>
         <button onclick="openPublishModal()" class="voxel-btn px-5 py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm shrink-0">
@@ -322,11 +323,6 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <select id="hub-pricing-filter" onchange="renderHubItems()" class="px-3 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white focus:outline-none">
-            <option value="all">All Community Tiers</option>
-            <option value="free">100% Free</option>
-            <option value="pwyw">Pay-What-You-Want</option>
-          </select>
           <input id="hub-search-input" oninput="renderHubItems()" type="text" placeholder="Search creations..." class="px-3.5 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white focus:border-amberforge-400 focus:outline-none w-48 sm:w-64" />
         </div>
       </div>
@@ -336,7 +332,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- VIEW 3: ACCOUNT DASHBOARD, 3D VOXEL SKIN UPLOADER & LIBRARY           -->
+    <!-- VIEW 3: ACCOUNT DASHBOARD, 3D VOXEL SKIN UPLOADER           -->
     <!-- ===================================================================== -->
     <section id="view-account" class="hidden space-y-8">
 
@@ -344,7 +340,7 @@
       <div id="account-logged-out-view" class="max-w-md mx-auto voxel-panel rounded-3xl p-6 sm:p-8 space-y-6">
         <div class="text-center space-y-1.5">
           <h1 id="account-auth-heading" class="font-display text-2xl font-extrabold text-white">Sign In to Your Account</h1>
-          <p class="text-xs text-slate-400">Manage your BlockSmith Studio ID, upload 64&times;64 voxel skins, and access your Creation Hub library.</p>
+          <p class="text-xs text-slate-400">Manage your BlockSmith Studio ID, upload 64&times;64 voxel skins, and manage the creations you published.</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slatevoxel-950 border border-slatevoxel-800">
@@ -397,14 +393,10 @@
             </div>
           </div>
 
-          <form onsubmit="handleSaveProfileSettings(event)" class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <form onsubmit="handleSaveProfileSettings(event)" class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
               <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Username</label>
               <input id="profile-edit-username" type="text" required maxlength="24" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-xs text-white" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Stripe Connect ID (Optional)</label>
-              <input id="profile-edit-stripe" type="text" placeholder="acct_..." class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-xs text-white" />
             </div>
             <button type="submit" class="voxel-btn py-2 px-4 rounded-lg bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-xs">
               Save Profile
@@ -485,14 +477,6 @@
           </div>
         </div>
 
-        <!-- My Library & Purchases -->
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-xl font-bold text-white">My Library &amp; Claimed Creations</h2>
-            <span id="library-count-badge" class="text-xs font-mono text-slate-400">0 items</span>
-          </div>
-          <div id="my-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </div>
 
         <!-- My Published Creations -->
         <div class="space-y-4">
@@ -510,41 +494,10 @@
   <footer class="border-t border-slatevoxel-800 bg-slatevoxel-950/90 py-6 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <span>BlockSmith Engine &amp; Fair Creation Hub &bull; LGPL-3.0 Core</span>
-      <span class="font-mono">100% Creator Copyright &bull; Hardened RLS &amp; Signed Storage</span>
+      <span class="font-mono">100% Creator Copyright &bull; Free &amp; Open</span>
     </div>
   </footer>
 
-  <!-- Support / Tip / Claim Creation Modal -->
-  <div id="support-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="voxel-panel rounded-3xl max-w-md w-full p-6 space-y-5">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 id="support-modal-title" class="font-display text-xl font-bold text-white">Creation Title</h3>
-          <p id="support-modal-author" class="text-xs text-slate-400 mt-0.5"></p>
-        </div>
-        <button onclick="closeSupportModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
-      </div>
-      <p id="support-modal-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
-
-      <div class="space-y-2.5">
-        <label class="block text-xs font-bold uppercase text-slate-400">Support Creator (USD &bull; 90% Direct Split)</label>
-        <div class="grid grid-cols-4 gap-2">
-          <button type="button" onclick="selectTipAmount(0)" class="tip-amt-btn py-2 rounded-lg bg-amberforge-500 text-slate-950 font-bold text-xs">$0 Free</button>
-          <button type="button" onclick="selectTipAmount(1)" class="tip-amt-btn py-2 rounded-lg bg-slatevoxel-850 text-slate-200 border border-slatevoxel-700 font-bold text-xs">$1</button>
-          <button type="button" onclick="selectTipAmount(3)" class="tip-amt-btn py-2 rounded-lg bg-slatevoxel-850 text-slate-200 border border-slatevoxel-700 font-bold text-xs">$3</button>
-          <button type="button" onclick="selectTipAmount(5)" class="tip-amt-btn py-2 rounded-lg bg-slatevoxel-850 text-slate-200 border border-slatevoxel-700 font-bold text-xs">$5</button>
-        </div>
-        <div class="flex items-center gap-2 pt-1">
-          <span class="text-xs font-mono text-slate-400">Custom USD $:</span>
-          <input id="custom-tip-input" type="number" min="0" step="0.5" value="0" oninput="selectCustomTipAmount(this.value)" class="w-28 px-3 py-1.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-xs text-white" />
-        </div>
-      </div>
-
-      <button id="confirm-hub-download-btn" onclick="confirmHubDownload()" class="voxel-btn w-full py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">
-        Claim Free &amp; Add to Library
-      </button>
-    </div>
-  </div>
 
   <!-- Publish Creation Modal -->
   <div id="publish-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
@@ -572,17 +525,15 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Sharing Tier</label>
-            <select id="pub-model" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
-              <option value="free">100% Free &amp; Open</option>
-              <option value="pwyw">Pay-What-You-Want (Donations)</option>
-            </select>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">License</label>
+            <p class="px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-xs text-slate-300">Read from your package's config (mod.conf, pack.conf or game.conf). Published free for everyone.</p>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Package Archive (.zip / .bspack / .bsm / .png)</label>
-          <input id="pub-package-file" type="file" accept=".zip,.bspack,.bsm,.png,application/zip,application/octet-stream" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slatevoxel-800 file:text-white hover:file:bg-slatevoxel-700" />
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Package (.bsmod for mods, texture packs and games / .png for skins)</label>
+          <input id="pub-package-file" type="file" onchange="onPackageChosen(this)" accept=".bsmod,.zip,.bspack,.bsm,.png,application/zip,application/octet-stream" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slatevoxel-800 file:text-white hover:file:bg-slatevoxel-700" />
+          <div id="pub-check" class="mt-1.5 text-xs text-slate-400" aria-live="polite"></div>
         </div>
 
         <div>
@@ -604,8 +555,6 @@
     const BLOCKSMITH_CONFIG = {
       SUPABASE_URL: "https://krlkhwezglktrrcawjpv.supabase.co",
       SUPABASE_ANON_KEY: "sb_publishable_Y7eed_EziJDhGwVZ9EhkWw_AnjjjSEH",
-      STRIPE_CHECKOUT_FUNCTION: "create-checkout",
-      SIGNED_DOWNLOAD_FUNCTION: "get-download-url"
     };
 
     const supabaseClient = window.supabase.createClient(
@@ -686,16 +635,13 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         avatar_skin_url: null,
         skin_arm_model: 'classic',
         cloak_enabled: false,
-        stripe_connect_id: '',
         created_at: null,
         savedSkins: []
       },
       hub: {
         category: 'all',
         items: [],
-        library: [],
-        selectedItem: null,
-        selectedTip: 0
+        selectedItem: null
       },
       skinEditor: {
         dataUrl: null,
@@ -815,7 +761,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           };
           await fetchSupabaseUserProfile(session.user.id);
           await fetchSupabaseUserSkins(session.user.id);
-          await fetchSupabaseUserLibrary(session.user.id);
           updateAccountUI();
         }
       });
@@ -830,7 +775,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           };
           await fetchSupabaseUserProfile(session.user.id);
           await fetchSupabaseUserSkins(session.user.id);
-          await fetchSupabaseUserLibrary(session.user.id);
         }
         await fetchSupabaseCreations();
       } catch (err) {
@@ -851,7 +795,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         appState.profile.avatar_skin_url = data.avatar_skin_url || null;
         appState.profile.skin_arm_model = data.skin_arm_model || 'classic';
         appState.profile.cloak_enabled = Boolean(data.cloak_enabled);
-        appState.profile.stripe_connect_id = data.stripe_connect_id || '';
         appState.profile.created_at = data.created_at || null;
         if (data.avatar_skin_url) {
           loadSkinFromDataUrl(data.avatar_skin_url, data.skin_arm_model || 'classic', Boolean(data.cloak_enabled));
@@ -902,12 +845,17 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       }
     }
 
+    // an address people can click: new rows hold the whole public address, older ones only the path inside the "packages" bucket
+    function publicPackageUrl(value) {
+      if (!value) return '';
+      if (/^https:\/\//.test(value)) return value;
+      return supabaseClient.storage.from('packages').getPublicUrl(value).data.publicUrl;
+    }
+
     async function fetchSupabaseCreations() {
-      // Skip locked fixed-price items until Stripe webhook fulfillment is active
       const { data } = await supabaseClient
         .from('creations')
         .select('*, profiles(username)')
-        .in('pricing_model', ['free', 'pwyw'])
         .order('created_at', { ascending: false });
       if (Array.isArray(data)) {
         appState.hub.items = data.map(row => ({
@@ -917,41 +865,16 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           slug: row.slug,
           author: row.profiles?.username || 'Creator',
           category: row.category,
-          pricingModel: row.pricing_model,
-          price: (row.price_cents || 0) / 100,
-          packageUrl: row.package_url,
+          license: row.pkg_license || '',
+          version: row.pkg_version || '',
+          packageUrl: publicPackageUrl(row.package_url),
           sha256: row.sha256_hash,
           downloads: row.downloads || 0,
-          description: `Verified BlockSmith ${row.category} package (${row.sha256_hash ? row.sha256_hash.slice(0, 12) : 'SHA-256'}).`
+          description: row.description || `A BlockSmith ${row.category} package (SHA-256 ${row.sha256_hash ? row.sha256_hash.slice(0, 12) : '?'}).`
         }));
       }
     }
 
-    async function fetchSupabaseUserLibrary(userId) {
-      const { data } = await supabaseClient
-        .from('transactions')
-        .select('*, creations(*, profiles(username))')
-        .eq('buyer_id', userId)
-        .order('created_at', { ascending: false });
-      if (Array.isArray(data)) {
-        appState.hub.library = data
-          .filter(tx => tx.creations)
-          .map(tx => ({
-            id: tx.creations.id,
-            title: tx.creations.title,
-            author: tx.creations.profiles?.username || 'Creator',
-            category: tx.creations.category,
-            packageUrl: tx.creations.package_url,
-            sha256: tx.creations.sha256_hash,
-            paidAmount: (tx.gross_cents || 0) / 100,
-            acquiredAt: tx.created_at
-          }));
-      }
-    }
-
-    // =========================================================================
-    // AUTHENTICATION & ACCOUNT DASHBOARD
-    // =========================================================================
     window.setAccountAuthMode = function (mode) {
       appState.authMode = mode;
       const isReg = mode === 'register';
@@ -1082,7 +1005,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           appState.user = { id: data.user.id, email: data.user.email, created_at: data.user.created_at };
           await fetchSupabaseUserProfile(data.user.id);
           await fetchSupabaseUserSkins(data.user.id);
-          await fetchSupabaseUserLibrary(data.user.id);
           showToast(`Signed in as ${appState.profile.username || email}.`, 'success');
         }
 
@@ -1098,7 +1020,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       e.preventDefault();
       if (!appState.user) return;
       const newUsername = document.getElementById('profile-edit-username').value.trim();
-      const newStripeId = document.getElementById('profile-edit-stripe').value.trim();
 
       if (!/^[a-zA-Z0-9_]{3,24}$/.test(newUsername)) {
         showToast('Username must be 3–24 characters (letters, numbers, underscores).', 'amber');
@@ -1109,14 +1030,12 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         const { error } = await supabaseClient
           .from('profiles')
           .update({
-            username: newUsername,
-            stripe_connect_id: newStripeId || null
+            username: newUsername
           })
           .eq('id', appState.user.id);
         if (error) throw error;
 
         appState.profile.username = newUsername;
-        appState.profile.stripe_connect_id = newStripeId;
         updateAccountUI();
         showToast('Profile settings saved.', 'success');
       } catch (err) {
@@ -1127,7 +1046,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
     window.handleLogout = async function () {
       await supabaseClient.auth.signOut();
       appState.user = null;
-      appState.hub.library = [];
       updateAccountUI();
       showToast('Signed out of BlockSmith Studio ID.', 'info');
     };
@@ -1171,7 +1089,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const uidEl = document.getElementById('profile-uid-display');
       const joinedEl = document.getElementById('profile-joined-display');
       const editUserEl = document.getElementById('profile-edit-username');
-      const editStripeEl = document.getElementById('profile-edit-stripe');
 
       if (nameEl) nameEl.textContent = displayName;
       if (emailEl) emailEl.textContent = appState.user.email || '';
@@ -1181,11 +1098,9 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         joinedEl.textContent = dt ? new Date(dt).toLocaleDateString() : 'Today';
       }
       if (editUserEl) editUserEl.value = displayName;
-      if (editStripeEl) editStripeEl.value = appState.profile.stripe_connect_id || '';
 
       renderAccountAvatar();
       renderSavedSkinsGrid();
-      renderMyLibrary();
       renderUserPublishedCreations();
     }
 
@@ -1199,6 +1114,116 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       if (!appState.skinEditor.dataUrl) {
         ctx.fillStyle = '#1e2738';
         ctx.fillRect(0, 0, 64, 64);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(16, 22, 10, 10);
+        ctx.fillRect(38, 22, 10, 10);
+        ctx.fillRect(22, 42, 20, 6);
+        return;
+      }
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.clearRect(0, 0, 64, 64);
+        ctx.drawImage(img, 8, 8, 8, 8, 0, 0, 64, 64);
+        if (img.height === 64) {
+          ctx.drawImage(img, 40, 8, 8, 8, 0, 0, 64, 64);
+        }
+      };
+      img.src = appState.skinEditor.dataUrl;
+    }
+
+    // =========================================================================
+    // THREE.JS WEBGL 3D & 2D VOXEL SKIN ENGINE
+    // =========================================================================
+    function createDefaultBlankSkinDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      // Head
+      ctx.fillStyle = '#d9a077';
+      ctx.fillRect(8, 0, 16, 8);
+      ctx.fillRect(0, 8, 32, 8);
+      ctx.fillStyle = '#3b281c';
+      ctx.fillRect(8, 0, 16, 2);
+      ctx.fillRect(8, 8, 8, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(9, 11, 2, 1);
+      ctx.fillRect(13, 11, 2, 1);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(10, 11, 1, 1);
+      ctx.fillRect(13, 11, 1, 1);
+      // Torso
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(20, 16, 16, 4);
+      ctx.fillRect(16, 20, 24, 12);
+      // Right Arm
+      ctx.fillStyle = '#d9a077';
+      ctx.fillRect(44, 16, 8, 4);
+      ctx.fillRect(40, 20, 16, 12);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(40, 20, 16, 4);
+      // Left Arm
+      ctx.fillStyle = '#d9a077';
+      ctx.fillRect(36, 48, 8, 4);
+      ctx.fillRect(32, 52, 16, 12);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(32, 52, 16, 4);
+      // Right Leg
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(4, 16, 8, 4);
+      ctx.fillRect(0, 20, 16, 12);
+      // Left Leg
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(20, 48, 8, 4);
+      ctx.fillRect(16, 52, 16, 12);
+      return c.toDataURL('image/png');
+    }
+
+    function initThreeSkinViewer() {
+      const container = document.getElementById('three-skin-container');
+      if (!container || !window.THREE) return;
+
+      const w = container.clientWidth || 360;
+      const h = container.clientHeight || 320;
+
+      threeScene = new THREE.Scene();
+      threeCamera = new THREE.PerspectiveCamera(36, w / h, 0.1, 1000);
+      threeCamera.position.set(0, 2, 54);
+      threeCamera.lookAt(0, 0, 0);
+
+      threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      threeRenderer.setSize(w, h);
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.innerHTML = '';
+      container.appendChild(threeRenderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.88);
+      threeScene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.35);
+      dirLight.position.set(20, 40, 35);
+      threeScene.add(dirLight);
+
+      playerGroup = new THREE.Group();
+      threeScene.add(playerGroup);
+
+      setupInteractiveCanvasEvents(threeRenderer.domElement);
+      loadSkinFromDataUrl(createDefaultBlankSkinDataUrl(), 'classic', false);
+      animateThreeSkin();
+    }
+
+    function resizeThreeSkinViewer() {
+      const container = document.getElementById('three-skin-container');
+      if (!container || !threeRenderer || !threeCamera) return;
+      const w = container.clientWidth || 360;
+      const h = container.clientHeight || 320;
+      threeCamera.aspect = w / h;
+      threeCamera.updateProjectionMatrix();
+      threeRenderer.setSize(w, h);
+    }
+
+
     function createVoxelBoxMesh(w, h, d, uvRects, material, texW, texH, mirrorX = false) {
       const geom = new THREE.BoxGeometry(w, h, d);
       const uvAttr = geom.attributes.uv;
@@ -1865,7 +1890,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
     }
 
     // =========================================================================
-    // FAIR CREATION HUB & MARKETPLACE (HARDENED RPC + SIGNED DOWNLOADS)
+    // FAIR CREATION HUB (everything free, direct public downloads)
     // =========================================================================
     window.filterHubCategory = function (cat) {
       appState.hub.category = cat;
@@ -1882,13 +1907,10 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const grid = document.getElementById('hub-items-grid');
       if (!grid) return;
 
-      const pricingFilter = document.getElementById('hub-pricing-filter')?.value || 'all';
       const query = (document.getElementById('hub-search-input')?.value || '').trim().toLowerCase();
 
       const filtered = appState.hub.items.filter(item => {
-        if (item.pricingModel === 'fixed') return false;
         if (appState.hub.category !== 'all' && item.category !== appState.hub.category) return false;
-        if (pricingFilter !== 'all' && item.pricingModel !== pricingFilter) return false;
         if (query && !item.title.toLowerCase().includes(query) && !item.author.toLowerCase().includes(query)) return false;
         return true;
       });
@@ -1907,167 +1929,34 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       }
 
       grid.innerHTML = filtered.map(item => {
-        const priceLabel = item.pricingModel === 'pwyw' ? 'Pay What You Want' : '100% Free';
-
         return `
           <article class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2 py-0.5 rounded bg-slatevoxel-850 border border-slatevoxel-700 text-[10px] font-mono uppercase text-prismcyan-300">${escapeHtml(item.category)}</span>
-                <span class="px-2 py-0.5 rounded bg-amberforge-500/15 border border-amberforge-500/40 text-[10px] font-mono font-bold text-amberforge-300">${priceLabel}</span>
+                <span class="px-2 py-0.5 rounded bg-amberforge-500/15 border border-amberforge-500/40 text-[10px] font-mono font-bold text-amberforge-300">${escapeHtml(item.license || 'Free')}${item.version ? ' &bull; v' + escapeHtml(item.version) : ''}</span>
               </div>
               <h3 class="font-display text-lg font-bold text-white">${escapeHtml(item.title)}</h3>
               <p class="text-xs text-slate-400">by <span class="text-slate-200 font-semibold">${escapeHtml(item.author)}</span></p>
               <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.description || '')}</p>
             </div>
             <div class="pt-3 border-t border-slatevoxel-800 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-mono text-slate-500">${item.downloads || 0} claims</span>
-              <button onclick="openSupportModal('${item.id}')" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
-                Get / Support
-              </button>
+              <span class="text-[11px] font-mono text-slate-500">${item.downloads || 0} downloads</span>
+              <a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="countDownload('${item.id}')" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
+                Download
+              </a>
             </div>
           </article>
         `;
       }).join('');
     };
 
-    window.openSupportModal = function (itemId) {
-      const item = appState.hub.items.find(i => i.id === itemId);
-      if (!item) return;
-      appState.hub.selectedItem = item;
-      appState.hub.selectedTip = 0;
-
-      document.getElementById('support-modal-title').textContent = item.title;
-      document.getElementById('support-modal-author').textContent = `Created by ${item.author} • Category: ${item.category}`;
-      document.getElementById('support-modal-desc').textContent = item.description || '';
-      document.getElementById('custom-tip-input').value = 0;
-      updateSupportButtonText();
-
-      document.getElementById('support-modal').classList.remove('hidden');
+    // downloading needs no account: the card's link goes straight to the public file; this only bumps the counter
+    window.countDownload = function (id) {
+      const item = appState.hub.items.find(i => i.id === id);
+      if (item) item.downloads = (item.downloads || 0) + 1;
+      supabaseClient.rpc('bump_downloads', { creation_id: id }).then(() => {}, () => {});
     };
-
-    window.closeSupportModal = function () {
-      document.getElementById('support-modal').classList.add('hidden');
-    };
-
-    window.selectTipAmount = function (amt) {
-      appState.hub.selectedTip = Math.max(0, Number(amt || 0));
-      document.getElementById('custom-tip-input').value = appState.hub.selectedTip;
-      updateSupportButtonText();
-    };
-
-    window.selectCustomTipAmount = function (val) {
-      appState.hub.selectedTip = Math.max(0, Number(val || 0));
-      updateSupportButtonText();
-    };
-
-    function updateSupportButtonText() {
-      const btn = document.getElementById('confirm-hub-download-btn');
-      if (!btn) return;
-      const amt = appState.hub.selectedTip;
-      btn.textContent = amt > 0
-        ? `Support $${amt.toFixed(2)} & Add to Library`
-        : 'Claim Free & Add to Library';
-    }
-
-    window.confirmHubDownload = async function () {
-      const item = appState.hub.selectedItem;
-      if (!item) return;
-
-      if (!appState.user) {
-        closeSupportModal();
-        showToast('Sign in to add creations to your Library.', 'amber');
-        switchMainTab('account');
-        return;
-      }
-
-      const amount = appState.hub.selectedTip;
-
-      try {
-        if (amount > 0) {
-          const { data, error } = await supabaseClient.functions.invoke(
-            BLOCKSMITH_CONFIG.STRIPE_CHECKOUT_FUNCTION,
-            {
-              body: {
-                creationId: item.id,
-                amountCents: Math.round(amount * 100),
-                buyerId: appState.user.id
-              }
-            }
-          );
-          if (error) throw error;
-          if (data?.url) {
-            window.location.href = data.url;
-            return;
-          }
-        }
-
-        // Server-validated RPC inserts the $0 transaction row and atomically increments downloads
-        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('claim_free_creation', {
-          p_creation_id: item.id
-        });
-        if (rpcErr) throw rpcErr;
-
-        if (rpcRes && !rpcRes.already_owned) {
-          item.downloads = (item.downloads || 0) + 1;
-        }
-
-        await fetchSupabaseUserLibrary(appState.user.id);
-        closeSupportModal();
-        renderHubItems();
-        renderMyLibrary();
-        showToast(`Added "${item.title}" to your Library!`, 'success');
-      } catch (err) {
-        showToast(err.message || 'Could not process creation claim.', 'amber');
-      }
-    };
-
-    window.downloadProtectedPackage = async function (creationId) {
-      if (!appState.user) {
-        showToast('Sign in to download packages.', 'amber');
-        return;
-      }
-      try {
-        const { data, error } = await supabaseClient.functions.invoke(
-          BLOCKSMITH_CONFIG.SIGNED_DOWNLOAD_FUNCTION,
-          { body: { creationId } }
-        );
-        if (error) throw error;
-        if (!data?.signedUrl) {
-          throw new Error('Signed download link unavailable.');
-        }
-        window.open(data.signedUrl, '_blank', 'noopener');
-      } catch (err) {
-        showToast(err.message || 'Could not generate signed download URL.', 'amber');
-      }
-    };
-
-    function renderMyLibrary() {
-      const grid = document.getElementById('my-library-grid');
-      const badge = document.getElementById('library-count-badge');
-      if (!grid) return;
-      const list = appState.hub.library || [];
-      if (badge) badge.textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
-
-      if (list.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-xs text-slate-500">You haven't claimed or purchased any creations yet.</p>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(entry => `
-        <div class="voxel-panel rounded-2xl p-4 space-y-2">
-          <div class="flex items-center justify-between text-[10px] font-mono">
-            <span class="text-prismcyan-300 uppercase">${escapeHtml(entry.category)}</span>
-            <span class="text-emerald-400">${entry.paidAmount > 0 ? `$${Number(entry.paidAmount).toFixed(2)} Supported` : 'Free Claim'}</span>
-          </div>
-          <div class="font-bold text-sm text-white">${escapeHtml(entry.title)}</div>
-          <div class="text-xs text-slate-400">by ${escapeHtml(entry.author)}</div>
-          <button type="button" onclick="downloadProtectedPackage('${entry.id}')" class="inline-block mt-1 text-xs font-bold text-prismcyan-400 hover:underline">
-            Download Signed Package
-          </button>
-        </div>
-      `).join('');
-    }
 
     function renderUserPublishedCreations() {
       const grid = document.getElementById('user-creations-grid');
@@ -2079,7 +1968,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       }
       grid.innerHTML = mine.map(item => `
         <div class="voxel-panel rounded-2xl p-4 space-y-1.5">
-          <div class="text-[10px] font-mono uppercase text-amberforge-400">${escapeHtml(item.category)} &bull; ${item.downloads || 0} claims</div>
+          <div class="text-[10px] font-mono uppercase text-amberforge-400">${escapeHtml(item.category)} &bull; ${item.downloads || 0} downloads</div>
           <div class="font-bold text-sm text-white">${escapeHtml(item.title)}</div>
           <p class="text-xs text-slate-400">${escapeHtml(item.description || '')}</p>
         </div>
@@ -2114,7 +2003,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
 
       const title = document.getElementById('pub-title').value.trim();
       const category = document.getElementById('pub-category').value;
-      const pricingModel = document.getElementById('pub-model').value;
       const description = document.getElementById('pub-desc').value.trim();
       const pkgFile = document.getElementById('pub-package-file')?.files?.[0] || null;
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString(36);
@@ -2134,6 +2022,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           throw new Error('File exceeds the 50 MB package limit.');
         }
 
+        const pkgMeta = await requirePackageOk(pkgFile, category);       // .bsmod rules for mods and texture packs (throws a readable error)
         const sha256Hash = await computeFileSha256(pkgFile);
         const ext = (pkgFile.name.split('.').pop() || 'zip').toLowerCase();
         const storagePath = `${appState.user.id}/${slug}.${ext}`;
@@ -2143,6 +2032,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         if (upErr) {
           throw new Error(`Storage upload failed (${upErr.message}).`);
         }
+        const packageUrl = supabaseClient.storage.from('packages').getPublicUrl(storagePath).data.publicUrl;
 
         const { data: inserted, error: insErr } = await supabaseClient
           .from('creations')
@@ -2151,9 +2041,9 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
             title,
             slug,
             category,
-            pricing_model: pricingModel,
+            pricing_model: 'free',
             price_cents: 0,
-            package_url: storagePath,
+            package_url: packageUrl,
             sha256_hash: sha256Hash
           })
           .select()
@@ -2161,6 +2051,11 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         if (insErr) {
           throw new Error(`Database insert failed (${insErr.message}).`);
         }
+        // the extra columns of supabase_store.sql: best effort, so publishing still works on a database that has not been given them yet
+        await supabaseClient.from('creations').update({
+          description,
+          ...(pkgMeta ? { pkg_id: pkgMeta.id, pkg_version: pkgMeta.version, pkg_license: pkgMeta.license, pkg_kind: pkgMeta.kind } : {})
+        }).eq('id', inserted.id);
 
         appState.hub.items.unshift({
           id: inserted.id,
@@ -2169,9 +2064,9 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           slug,
           author: appState.profile.username || 'Creator',
           category,
-          pricingModel,
-          price: 0,
-          packageUrl: storagePath,
+          license: pkgMeta ? pkgMeta.license : '',
+          version: pkgMeta ? pkgMeta.version : '',
+          packageUrl,
           sha256: sha256Hash,
           downloads: 0,
           description
@@ -2181,7 +2076,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         e.target.reset();
         renderHubItems();
         renderUserPublishedCreations();
-        showToast(`Published "${title}" to the Fair Creation Hub!`, 'success');
+        showToast(`Published "${title}" - free for everyone.`, 'success');
       } catch (err) {
         showToast(err.message || 'Failed to publish creation.', 'amber');
       } finally {
@@ -2211,7 +2106,166 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       await syncFromSupabase();
       renderHubItems();
       updateAccountUI();
+      if (new URLSearchParams(window.location.search).has('engine_callback')) showEngineBanner();   // the game asked to sign in
     };
   </script>
+<script>
+// BlockSmith store additions for index.html: package checking in the browser, and "sign the game in" (engine_callback).
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// The browser check is for the developer's convenience only: the rules that count are enforced again by the database policies
+// (supabase_store.sql) and by tools/build_hub_index.py, and the game checks every package when it installs it.
+(function () {
+  'use strict';
+  const ALLOWED = ['lua', 'json', 'txt', 'md', 'conf', 'png', 'jpg', 'jpeg', 'ogg', 'wav', 'bbmodel', 'obj', 'b3d'];
+  const RESERVED = ['default', 'base', 'clientmods', 'cache', 'saves', 'mods', 'games', 'lualib', 'api', 'server', 'servers'];
+  const CONF = { mod: 'mod.conf', texturepack: 'pack.conf', game: 'game.conf' };
+  const MAX_PACKAGE = 16 * 1024 * 1024, MAX_FILES = 4000;
+  const KIND_FOR_CATEGORY = { mods: 'mod', textures: 'texturepack' };
+
+  function parseConf(text) {
+    const kv = {};
+    String(text).split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      if (!line || line[0] === '#' || line.indexOf('=') < 0) return;
+      const i = line.indexOf('=');
+      kv[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+    });
+    return kv;
+  }
+
+  // -> { ok, errors[], kind, id, title, author, version, license, description, files }
+  async function inspectPackage(file) {
+    const r = { ok: false, errors: [] };
+    if (file.size > MAX_PACKAGE) { r.errors.push('Bigger than 16 MB (' + (file.size / 1048576).toFixed(1) + ' MB).'); return r; }
+    if (!window.JSZip) { r.errors.push('The package checker did not load. Reload the page.'); return r; }
+    let zip;
+    try { zip = await JSZip.loadAsync(await file.arrayBuffer()); }
+    catch (e) { r.errors.push('This is not a zip file.'); return r; }
+    const names = Object.keys(zip.files).filter(function (n) { return !zip.files[n].dir; });
+    if (!names.length) { r.errors.push('The package is empty.'); return r; }
+    if (names.length > MAX_FILES) { r.errors.push('More than ' + MAX_FILES + ' files.'); return r; }
+    const tops = {};
+    names.forEach(function (n) { tops[n.split('/')[0]] = 1; });
+    const topList = Object.keys(tops);
+    if (topList.length !== 1) { r.errors.push('A package holds exactly one folder; this one holds ' + topList.length + '. Use the converter tool (zip2bsmod).'); return r; }
+    const id = topList[0];
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(id) || RESERVED.indexOf(id) >= 0) r.errors.push("The folder name '" + id + "' is not a valid id (lower case letters, digits, _; starts with a letter; not a reserved name).");
+    const lower = {};
+    names.forEach(function (n) {
+      const parts = n.split('/');
+      if (n.indexOf('\\') >= 0 || n[0] === '/' || parts.indexOf('..') >= 0 || parts.some(function (p) { return p[0] === '.'; })) { r.errors.push('A file name is not allowed: ' + n); return; }
+      const last = parts[parts.length - 1];
+      const ext = last.indexOf('.') >= 0 ? last.split('.').pop().toLowerCase() : '';
+      if (ALLOWED.indexOf(ext) < 0) r.errors.push('A file type is not allowed: ' + n);
+      if (lower[n.toLowerCase()]) r.errors.push('Two files differ only by capital letters: ' + n);
+      lower[n.toLowerCase()] = 1;
+    });
+    const confs = Object.keys(CONF).filter(function (k) { return zip.files[id + '/' + CONF[k]]; });
+    if (confs.length !== 1) { r.errors.push('The folder needs exactly one of mod.conf, pack.conf, game.conf.'); return r; }
+    const kind = confs[0];
+    const kv = parseConf(await zip.files[id + '/' + CONF[kind]].async('string'));
+    ['title', 'author', 'license', 'version'].forEach(function (k) { if (!kv[k]) r.errors.push(CONF[kind] + ' needs a ' + k + ' line.'); });
+    if (kv.version && !/^\d+(\.\d+){0,3}$/.test(kv.version)) r.errors.push("The version must be numbers and dots (1.2.0), not '" + kv.version + "'.");
+    if (kind === 'texturepack' && names.some(function (n) { return n.toLowerCase().endsWith('.lua'); })) r.errors.push('A texture pack holds no Lua files.');
+    Object.assign(r, { kind: kind, id: id, title: kv.title || '', author: kv.author || '', version: kv.version || '', license: kv.license || '',
+                       description: kv.description || '', files: names.length });
+    r.ok = r.errors.length === 0;
+    return r;
+  }
+
+  // The publish form: what the selected category needs. Throws a readable Error when the file can't be published.
+  async function requirePackageOk(file, category) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const want = KIND_FOR_CATEGORY[category];
+    if (!want) return null;                                   // worlds, skins, blueprints: not game packages (yet)
+    if (ext !== 'bsmod') throw new Error('Mods and texture packs are published as .bsmod files. Turn your zip into one with the converter tool (tools/zip2bsmod_gui.py), then upload that.');
+    const r = await inspectPackage(file);
+    if (!r.ok) throw new Error('This package would not install: ' + r.errors[0] + (r.errors.length > 1 ? ' (+' + (r.errors.length - 1) + ' more)' : ''));
+    if (r.kind !== want) throw new Error('This is a ' + r.kind + ' but the category says ' + category + '. Change the category or the file.');
+    return r;
+  }
+
+  // shows the result under the file picker
+  async function onPackageChosen(input) {
+    const box = document.getElementById('pub-check');
+    if (!box) return;
+    const file = input.files && input.files[0];
+    if (!file) { box.textContent = ''; return; }
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ext !== 'bsmod' && ext !== 'zip') { box.textContent = ''; return; }
+    box.className = 'text-xs text-slate-400'; box.textContent = 'Checking...';
+    const r = await inspectPackage(file);
+    if (ext === 'zip' && !r.ok) { box.className = 'text-xs text-amber-400'; box.textContent = 'A plain zip is not a BlockSmith package yet: ' + r.errors[0] + ' Use the converter tool to make a .bsmod.'; return; }
+    if (r.ok) {
+      box.className = 'text-xs text-emerald-400';
+      box.textContent = 'OK: ' + r.kind + " '" + r.id + "' v" + r.version + ' by ' + r.author + ' (' + r.license + '), ' + r.files + ' files. The game can install this.';
+      const t = document.getElementById('pub-title'); if (t && !t.value) t.value = r.title;
+      const d = document.getElementById('pub-desc'); if (d && !d.value && r.description) d.value = r.description.slice(0, 220);
+      const c = document.getElementById('pub-category'); if (c) c.value = r.kind === 'texturepack' ? 'textures' : (r.kind === 'mod' ? 'mods' : c.value);
+    } else {
+      box.className = 'text-xs text-red-400';
+      box.textContent = r.errors.slice(0, 4).join(' ');
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // The game signs in through the browser:  <site>/?engine_callback=http://127.0.0.1:<port>/auth&state=<random>
+  // After the player is signed in here and presses "Allow", the browser goes to
+  //   http://127.0.0.1:<port>/auth?state=<same state>&token=<access token>&user=<username>
+  // Only a loopback address (the player's own computer) is accepted, and the player must press the button: a link on another
+  // site can't sign anybody's game in by itself.
+  // -------------------------------------------------------------------------
+  function engineRequest() {
+    const q = new URLSearchParams(window.location.search);
+    const cb = q.get('engine_callback') || '', state = q.get('state') || '';
+    const m = /^http:\/\/(127\.0\.0\.1|localhost):(\d{4,5})\/auth$/.exec(cb);
+    if (!m || !/^[A-Za-z0-9_-]{16,128}$/.test(state)) return null;
+    const port = Number(m[2]);
+    if (port < 1024 || port > 65535) return null;
+    return { url: cb, state: state };
+  }
+
+  async function showEngineBanner() {
+    const req = engineRequest();
+    if (!req) return;
+    let host = document.getElementById('engine-signin-banner');
+    if (!host) {
+      host = document.createElement('div'); host.id = 'engine-signin-banner';
+      host.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:14px 18px;color:#fff;font:14px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+      document.body.appendChild(host);
+    }
+    const { data } = await supabaseClient.auth.getSession();
+    const session = data && data.session;
+    host.textContent = '';
+    const msg = document.createElement('div'); msg.style.marginBottom = '8px';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    function btn(text, bg, fn) { const b = document.createElement('button'); b.textContent = text; b.style.cssText = 'padding:6px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer;background:' + bg + ';color:#020617'; b.onclick = fn; row.appendChild(b); }
+    if (!session) {
+      msg.textContent = 'The BlockSmith game wants to sign in. Sign in here first, then come back to this page.';
+      btn('Sign in', '#38bdf8', function () { if (window.switchMainTab) window.switchMainTab('account'); host.style.display = 'none'; });
+    } else {
+      const name = (typeof appState !== 'undefined' && appState.profile && appState.profile.username) || session.user.email;
+      msg.textContent = 'Let the BlockSmith game on this computer sign in as ' + name + '?';
+      btn('Allow', '#34d399', function () {
+        const u = new URL(req.url);
+        u.searchParams.set('state', req.state);
+        u.searchParams.set('token', session.access_token);
+        u.searchParams.set('user', name);
+        window.location.href = u.toString();
+      });
+      btn('Cancel', '#94a3b8', function () { host.remove(); });
+    }
+    host.appendChild(msg); host.appendChild(row);
+  }
+
+  window.inspectPackage = inspectPackage;
+  window.requirePackageOk = requirePackageOk;
+  window.onPackageChosen = onPackageChosen;
+  window.showEngineBanner = showEngineBanner;
+  window.__bsmodWeb = { parseConf: parseConf, engineRequest: engineRequest };
+  if (typeof module !== 'undefined') module.exports = window.__bsmodWeb;
+})();
+
+</script>
 </body>
 </html>
