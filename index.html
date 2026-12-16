@@ -1961,6 +1961,14 @@
       document.getElementById('publish-modal').classList.add('hidden');
     };
 
+    // after an upload: is the file really reachable at its public address? (a row must never point at a file that is not there)
+    async function verifyPublicFile(url, what) {
+      let r;
+      try { r = await fetch(url, { method: 'GET', cache: 'no-store', headers: { Range: 'bytes=0-0' } }); }
+      catch (e) { return; }                                   // the browser could not ask (offline/CORS): do not block the save on that
+      if (!(r.ok || r.status === 206)) throw new Error(`${what} was uploaded but is not reachable at its public address (HTTP ${r.status}). Nothing was saved. Check that the Storage bucket is Public and try again.`);
+    }
+
     async function computeFileSha256(file) {
       const buf = await file.arrayBuffer();
       const digest = await crypto.subtle.digest('SHA-256', buf);
@@ -2003,6 +2011,7 @@
           throw new Error(`Storage upload failed (${upErr.message}).`);
         }
         const packageUrl = supabaseClient.storage.from('packages').getPublicUrl(storagePath).data.publicUrl;
+        await verifyPublicFile(packageUrl, 'Your package file');
 
         const { data: inserted, error: insErr } = await supabaseClient
           .from('creations')
@@ -2151,6 +2160,7 @@
           const { error } = await supabaseClient.storage.from('packages').upload(path, editState.pkg, { upsert: true });
           if (error) throw new Error(`Package upload failed (${error.message}).`);
           packageUrl = supabaseClient.storage.from('packages').getPublicUrl(path).data.publicUrl;
+          await verifyPublicFile(packageUrl, 'The new package file');
           patch.package_url = packageUrl; patch.sha256_hash = sha;
           if (editState.pkgMeta) Object.assign(patch, { pkg_id: editState.pkgMeta.id, pkg_version: editState.pkgMeta.version, pkg_license: editState.pkgMeta.license, pkg_kind: editState.pkgMeta.kind });
         }

@@ -81,12 +81,18 @@ got = H.fetch_reviews("https://x.supabase.co", "k", lambda *a, **k: json.dumps([
 check(list(got) == ["c1"] and len(got["c1"]) == 1, "bad ratings are ignored")
 c2, _ = H.build(rows, BASE, getter, H.allowed_download, {(ST + "u1/a.bsmod")[-8:]: rs})
 check(any(e.get("rating") == 3.5 and e.get("reviews") for e in c2) and any("rating" not in e for e in c2), "reviews are attached to the right file only")
+# a file that cannot be downloaded keeps the last good entry instead of wiping the list
+gone = row(ST + "u1/gone.bsmod", title="Gone", pkg_id="keepme")
+c3, sk3 = H.build([gone], BASE, getter, H.allowed_download, None, {"keepme": {"type": "mod", "id": "keepme", "title": "Old", "download": ST + "u1/old.bsmod"}})
+check(len(c3) == 1 and c3[0]["title"] == "Old" and "KEPT" in sk3[0][1], "a failed download keeps the previous entry")
+c4, sk4 = H.build([gone], BASE, getter, H.allowed_download, None, {})
+check(c4 == [] and "could not download" in sk4[0][1], "with nothing to keep it is left out")
 # the whole program, with a fake database
 out = os.path.join(tempfile.mkdtemp(), "index.json")
 H.fetch_rows = lambda base, key, getter=None: rows
 H.http_get = getter
 import io as _io
-H.build.__defaults__ = (getter, H.allowed_download, None)
+H.build.__defaults__ = (getter, H.allowed_download, None, None)
 REV = {'x': []}
 H.fetch_reviews = lambda base, key, getter=None: REV['x']
 rc = H.main(["--out", out, "--url", BASE, "--key", "k"])

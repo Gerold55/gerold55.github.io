@@ -77,7 +77,7 @@ def allowed_download(url, base):
     return u.scheme == "https" and u.hostname == b.hostname and u.path.startswith("/storage/v1/object/public/packages/")
 
 
-def build(rows, base, getter=http_get, allow=allowed_download, reviews=None):
+def build(rows, base, getter=http_get, allow=allowed_download, reviews=None, previous=None):
     content, skipped, seen = [], [], set()
     for row in rows:
         name = "%s (%s)" % (row.get("title") or "?", row.get("slug") or row.get("id"))
@@ -94,6 +94,11 @@ def build(rows, base, getter=http_get, allow=allowed_download, reviews=None):
         try:
             data = getter(url, None, MAX_DOWNLOAD)
         except Exception as e:
+            # a file that is missing or a hiccup must not wipe the list: keep the entry the last good run made for this package
+            old = (previous or {}).get(row.get("pkg_id") or "")
+            if old and old.get("id") not in seen:
+                seen.add(old["id"]); content.append(old)
+                skipped.append((name, "could not download (%s): KEPT the entry from the last good list (its file: %s)" % (e, old.get("download", "?")))); continue
             skipped.append((name, "could not download: %s" % e)); continue
         sha = hashlib.sha256(data).hexdigest()
         if row.get("sha256_hash") and row["sha256_hash"].lower() != sha:
@@ -132,7 +137,13 @@ def main(argv=None):
         rows = fetch_rows(a.url, a.key)
     except Exception as e:
         print("ERROR could not read the database: %s" % e); return 1
-    content, skipped = build(rows, a.url, reviews=fetch_reviews(a.url, a.key))
+    previous = {}
+    try:
+        for e in json.load(open(a.out, encoding="utf-8")).get("content", []):
+            if isinstance(e, dict) and e.get("id"): previous[e["id"]] = e
+    except Exception:
+        pass
+    content, skipped = build(rows, a.url, reviews=fetch_reviews(a.url, a.key), previous=previous)
     for name, why in skipped:
         print("SKIP  %s: %s" % (name, why))
     for e in content:
