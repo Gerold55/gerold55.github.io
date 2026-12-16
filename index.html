@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BlockSmith Engine &amp; Fair Creation Hub | Open-Source C++20 Voxel Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <title>BlockSmith Engine | Open-Source Voxel Engine Studio &amp; Creation Hub</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -304,7 +302,7 @@
           </div>
           <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white">BlockSmith Fair Creation Hub</h1>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Creators retain 100% copyright and choose how they share: <strong>Free &amp; Open Source</strong>, <strong>Pay-What-You-Want / Donations</strong>, or a <strong>Transparent Fair Price</strong> with a 90% direct creator payout.
+            Creators retain 100% copyright and share <strong>Free &amp; Open Source</strong> or <strong>Pay-What-You-Want / Donation</strong> packages backed by hardened RLS database verification.
           </p>
         </div>
         <button onclick="openPublishModal()" class="voxel-btn px-5 py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm shrink-0">
@@ -325,10 +323,9 @@
 
         <div class="flex items-center gap-2">
           <select id="hub-pricing-filter" onchange="renderHubItems()" class="px-3 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white focus:outline-none">
-            <option value="all">All Pricing Models</option>
+            <option value="all">All Community Tiers</option>
             <option value="free">100% Free</option>
             <option value="pwyw">Pay-What-You-Want</option>
-            <option value="fixed">Fixed Fair Price</option>
           </select>
           <input id="hub-search-input" oninput="renderHubItems()" type="text" placeholder="Search creations..." class="px-3.5 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white focus:border-amberforge-400 focus:outline-none w-48 sm:w-64" />
         </div>
@@ -355,7 +352,7 @@
           <button type="button" id="acct-tab-register" onclick="setAccountAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Create Account</button>
         </div>
 
-        <!-- Resend Verification Box (Shown when link expires or email is unconfirmed) -->
+        <!-- Resend Verification Box -->
         <div id="acct-resend-box" class="hidden rounded-xl bg-amberforge-500/10 border border-amberforge-500/40 p-4 space-y-3">
           <div class="text-xs font-bold text-amberforge-300" id="acct-resend-title">Email Verification Required</div>
           <p class="text-[11px] text-slate-300 leading-relaxed" id="acct-resend-desc">Check your inbox for the confirmation link, or send a fresh email below.</p>
@@ -491,7 +488,7 @@
         <!-- My Library & Purchases -->
         <div class="space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="font-display text-xl font-bold text-white">My Library &amp; Purchases</h2>
+            <h2 class="font-display text-xl font-bold text-white">My Library &amp; Claimed Creations</h2>
             <span id="library-count-badge" class="text-xs font-mono text-slate-400">0 items</span>
           </div>
           <div id="my-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -513,7 +510,7 @@
   <footer class="border-t border-slatevoxel-800 bg-slatevoxel-950/90 py-6 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <span>BlockSmith Engine &amp; Fair Creation Hub &bull; LGPL-3.0 Core</span>
-      <span class="font-mono">100% Creator Copyright &bull; Zero Predatory Tokens</span>
+      <span class="font-mono">100% Creator Copyright &bull; Hardened RLS &amp; Signed Storage</span>
     </div>
   </footer>
 
@@ -575,18 +572,12 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Pricing Model</label>
-            <select id="pub-model" onchange="toggleFixedPriceInput()" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Sharing Tier</label>
+            <select id="pub-model" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
               <option value="free">100% Free &amp; Open</option>
               <option value="pwyw">Pay-What-You-Want (Donations)</option>
-              <option value="fixed">Fixed Fair Price</option>
             </select>
           </div>
-        </div>
-
-        <div id="pub-price-group" class="hidden">
-          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Fixed Price (USD $)</label>
-          <input id="pub-price" type="number" min="1" step="0.5" value="3.00" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
         </div>
 
         <div>
@@ -613,7 +604,8 @@
     const BLOCKSMITH_CONFIG = {
       SUPABASE_URL: "https://krlkhwezglktrrcawjpv.supabase.co",
       SUPABASE_ANON_KEY: "sb_publishable_Y7eed_EziJDhGwVZ9EhkWw_AnjjjSEH",
-      STRIPE_CHECKOUT_FUNCTION: "create-checkout"
+      STRIPE_CHECKOUT_FUNCTION: "create-checkout",
+      SIGNED_DOWNLOAD_FUNCTION: "get-download-url"
     };
 
     const supabaseClient = window.supabase.createClient(
@@ -911,9 +903,11 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
     }
 
     async function fetchSupabaseCreations() {
+      // Skip locked fixed-price items until Stripe webhook fulfillment is active
       const { data } = await supabaseClient
         .from('creations')
         .select('*, profiles(username)')
+        .in('pricing_model', ['free', 'pwyw'])
         .order('created_at', { ascending: false });
       if (Array.isArray(data)) {
         appState.hub.items = data.map(row => ({
@@ -1232,7 +1226,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       c.width = 64;
       c.height = 64;
       const ctx = c.getContext('2d');
-      // Head
       ctx.fillStyle = '#d9a077';
       ctx.fillRect(8, 0, 16, 8);
       ctx.fillRect(0, 8, 32, 8);
@@ -1245,27 +1238,22 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       ctx.fillStyle = '#2563eb';
       ctx.fillRect(10, 11, 1, 1);
       ctx.fillRect(13, 11, 1, 1);
-      // Torso
       ctx.fillStyle = '#0ea5e9';
       ctx.fillRect(20, 16, 16, 4);
       ctx.fillRect(16, 20, 24, 12);
-      // Right Arm
       ctx.fillStyle = '#d9a077';
       ctx.fillRect(44, 16, 8, 4);
       ctx.fillRect(40, 20, 16, 12);
       ctx.fillStyle = '#0284c7';
       ctx.fillRect(40, 20, 16, 4);
-      // Left Arm
       ctx.fillStyle = '#d9a077';
       ctx.fillRect(36, 48, 8, 4);
       ctx.fillRect(32, 52, 16, 12);
       ctx.fillStyle = '#0284c7';
       ctx.fillRect(32, 52, 16, 4);
-      // Right Leg
       ctx.fillStyle = '#334155';
       ctx.fillRect(4, 16, 8, 4);
       ctx.fillRect(0, 20, 16, 12);
-      // Left Leg
       ctx.fillStyle = '#334155';
       ctx.fillRect(20, 48, 8, 4);
       ctx.fillRect(16, 52, 16, 12);
@@ -1317,27 +1305,20 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
     function createVoxelBoxMesh(w, h, d, uvRects, material, texW, texH) {
       const geom = new THREE.BoxGeometry(w, h, d);
       const uvAttr = geom.attributes.uv;
-      // BoxGeometry face order:
-      // 0: +X (viewer's right = character's anatomical left)
-      // 1: -X (viewer's left  = character's anatomical right)
-      // 2: +Y (top)
-      // 3: -Y (bottom)
-      // 4: +Z (front)
-      // 5: -Z (back)
       const faceKeys = ['posX', 'negX', 'top', 'bottom', 'front', 'back'];
 
       for (let f = 0; f < 6; f++) {
         const rect = uvRects[faceKeys[f]];
         if (!rect) continue;
         const [u0, v0, uw, uh] = rect;
-        const left = u0 / texW;
-        const right = (u0 + uw) / texW;
-        const top = 1 - (v0 / texH);
-        const bottom = 1 - ((v0 + uh) / texH);
+        const eps = 0.0015;
+        const left = (u0 / texW) + eps;
+        const right = ((u0 + uw) / texW) - eps;
+        const top = 1 - (v0 / texH) - eps;
+        const bottom = 1 - ((v0 + uh) / texH) + eps;
 
         const idx = f * 4;
         if (faceKeys[f] === 'bottom') {
-          // Bottom face (+Y looking up) flips V so front edge aligns with front of limb/head
           uvAttr.setXY(idx + 0, left, bottom);
           uvAttr.setXY(idx + 1, right, bottom);
           uvAttr.setXY(idx + 2, left, top);
@@ -1369,9 +1350,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       nctx.drawImage(img, 0, 0);
 
       if (isLegacy) {
-        // Mirror Right Leg (0..16, 16..32) to Left Leg (16..32, 48..64)
         nctx.drawImage(img, 0, 16, 16, 16, 16, 48, 16, 16);
-        // Mirror Right Arm (40..56, 16..32) to Left Arm (32..48, 48..64)
         nctx.drawImage(img, 40, 16, 16, 16, 32, 48, 16, 16);
       }
 
@@ -1395,8 +1374,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
 
       const armW = appState.skinEditor.armModel === 'slim' ? 3 : 4;
 
-      // Head (8x8x8)
-      // Standard net: [0,8]=Right(-X), [8,8]=Front(+Z), [16,8]=Left(+X), [24,8]=Back(-Z), [8,0]=Top, [16,0]=Bottom
       const head = createVoxelBoxMesh(8, 8, 8, {
         negX: [0, 8, 8, 8],
         front: [8, 8, 8, 8],
@@ -1408,7 +1385,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       head.position.set(0, 10, 0);
       playerGroup.add(head);
 
-      const hat = createVoxelBoxMesh(8.8, 8.8, 8.8, {
+      const hat = createVoxelBoxMesh(8.6, 8.6, 8.6, {
         negX: [32, 8, 8, 8],
         front: [40, 8, 8, 8],
         posX: [48, 8, 8, 8],
@@ -1420,8 +1397,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       playerGroup.add(hat);
       overlayMeshes.push(hat);
 
-      // Torso (8x12x4)
-      // Standard net: [16,20]=Right(-X), [20,20]=Front(+Z), [28,20]=Left(+X), [32,20]=Back(-Z)
       const torso = createVoxelBoxMesh(8, 12, 4, {
         negX: [16, 20, 4, 12],
         front: [20, 20, 8, 12],
@@ -1433,7 +1408,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       torso.position.set(0, 0, 0);
       playerGroup.add(torso);
 
-      const jacket = createVoxelBoxMesh(8.5, 12.5, 4.5, {
+      const jacket = createVoxelBoxMesh(8.26, 12.26, 4.26, {
         negX: [16, 36, 4, 12],
         front: [20, 36, 8, 12],
         posX: [28, 36, 4, 12],
@@ -1445,8 +1420,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       playerGroup.add(jacket);
       overlayMeshes.push(jacket);
 
-      // Right Arm (viewer's left, -X)
-      // Standard net: outer face (-X) is [40,20], front (+Z) is [44,20], inner (+X) is [44+armW,20], back (-Z) is [48+armW,20]
       const rArmX = -(4 + armW / 2);
       const rArm = createVoxelBoxMesh(armW, 12, 4, {
         negX: [40, 20, 4, 12],
@@ -1459,7 +1432,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       rArm.position.set(rArmX, 0, 0);
       playerGroup.add(rArm);
 
-      const rSleeve = createVoxelBoxMesh(armW + 0.5, 12.5, 4.5, {
+      const rSleeve = createVoxelBoxMesh(armW + 0.26, 12.26, 4.26, {
         negX: [40, 36, 4, 12],
         front: [44, 36, armW, 12],
         posX: [44 + armW, 36, 4, 12],
@@ -1471,8 +1444,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       playerGroup.add(rSleeve);
       overlayMeshes.push(rSleeve);
 
-      // Left Arm (viewer's right, +X)
-      // Standard net: inner face (-X) is [32,52], front (+Z) is [36,52], outer (+X) is [36+armW,52], back (-Z) is [40+armW,52]
       const lArmX = 4 + armW / 2;
       const lArm = createVoxelBoxMesh(armW, 12, 4, {
         negX: [32, 52, 4, 12],
@@ -1485,7 +1456,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       lArm.position.set(lArmX, 0, 0);
       playerGroup.add(lArm);
 
-      const lSleeve = createVoxelBoxMesh(armW + 0.5, 12.5, 4.5, {
+      const lSleeve = createVoxelBoxMesh(armW + 0.26, 12.26, 4.26, {
         negX: [48, 52, 4, 12],
         front: [52, 52, armW, 12],
         posX: [52 + armW, 52, 4, 12],
@@ -1497,8 +1468,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       playerGroup.add(lSleeve);
       overlayMeshes.push(lSleeve);
 
-      // Right Leg (-X)
-      // Standard net: outer (-X) is [0,20], front (+Z) is [4,20], inner (+X) is [8,20], back (-Z) is [12,20]
       const rLeg = createVoxelBoxMesh(4, 12, 4, {
         negX: [0, 20, 4, 12],
         front: [4, 20, 4, 12],
@@ -1510,7 +1479,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       rLeg.position.set(-2, -12, 0);
       playerGroup.add(rLeg);
 
-      const rPants = createVoxelBoxMesh(4.5, 12.5, 4.5, {
+      const rPants = createVoxelBoxMesh(4.26, 12.26, 4.26, {
         negX: [0, 36, 4, 12],
         front: [4, 36, 4, 12],
         posX: [8, 36, 4, 12],
@@ -1522,8 +1491,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       playerGroup.add(rPants);
       overlayMeshes.push(rPants);
 
-      // Left Leg (+X)
-      // Standard net: inner (-X) is [16,52], front (+Z) is [20,52], outer (+X) is [24,52], back (-Z) is [28,52]
       const lLeg = createVoxelBoxMesh(4, 12, 4, {
         negX: [16, 52, 4, 12],
         front: [20, 52, 4, 12],
@@ -1535,7 +1502,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       lLeg.position.set(2, -12, 0);
       playerGroup.add(lLeg);
 
-      const lPants = createVoxelBoxMesh(4.5, 12.5, 4.5, {
+      const lPants = createVoxelBoxMesh(4.26, 12.26, 4.26, {
         negX: [0, 52, 4, 12],
         front: [4, 52, 4, 12],
         posX: [8, 52, 4, 12],
@@ -1547,7 +1514,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       playerGroup.add(lPants);
       overlayMeshes.push(lPants);
 
-      // Optional Prism Cloak
       const capeGeom = new THREE.BoxGeometry(10, 16, 1);
       const capeMat = new THREE.MeshLambertMaterial({ color: 0x0ea5e9 });
       capeMesh = new THREE.Mesh(capeGeom, capeMat);
@@ -1620,14 +1586,12 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const ctx = c.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, 128, 128);
-      // Front silhouette
       ctx.drawImage(img, 8, 8, 8, 8, 24, 12, 24, 24);
       ctx.drawImage(img, 20, 20, 8, 12, 24, 36, 24, 36);
       ctx.drawImage(img, 44, 20, 4, 12, 12, 36, 12, 36);
       ctx.drawImage(img, 36, 52, 4, 12, 48, 36, 12, 36);
       ctx.drawImage(img, 4, 20, 4, 12, 24, 72, 12, 36);
       ctx.drawImage(img, 20, 52, 4, 12, 36, 72, 12, 36);
-      // Back silhouette
       ctx.drawImage(img, 24, 8, 8, 8, 80, 12, 24, 24);
       ctx.drawImage(img, 32, 20, 8, 12, 80, 36, 24, 36);
       ctx.drawImage(img, 52, 20, 4, 12, 104, 36, 12, 36);
@@ -1877,7 +1841,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
     }
 
     // =========================================================================
-    // FAIR CREATION HUB & MARKETPLACE
+    // FAIR CREATION HUB & MARKETPLACE (HARDENED RPC + SIGNED DOWNLOADS)
     // =========================================================================
     window.filterHubCategory = function (cat) {
       appState.hub.category = cat;
@@ -1898,6 +1862,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const query = (document.getElementById('hub-search-input')?.value || '').trim().toLowerCase();
 
       const filtered = appState.hub.items.filter(item => {
+        if (item.pricingModel === 'fixed') return false;
         if (appState.hub.category !== 'all' && item.category !== appState.hub.category) return false;
         if (pricingFilter !== 'all' && item.pricingModel !== pricingFilter) return false;
         if (query && !item.title.toLowerCase().includes(query) && !item.author.toLowerCase().includes(query)) return false;
@@ -1918,9 +1883,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       }
 
       grid.innerHTML = filtered.map(item => {
-        const priceLabel = item.pricingModel === 'fixed'
-          ? `$${Number(item.price || 0).toFixed(2)}`
-          : (item.pricingModel === 'pwyw' ? 'Pay What You Want' : '100% Free');
+        const priceLabel = item.pricingModel === 'pwyw' ? 'Pay What You Want' : '100% Free';
 
         return `
           <article class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
@@ -1948,13 +1911,12 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const item = appState.hub.items.find(i => i.id === itemId);
       if (!item) return;
       appState.hub.selectedItem = item;
-      const defaultTip = item.pricingModel === 'fixed' ? Number(item.price || 1) : 0;
-      appState.hub.selectedTip = defaultTip;
+      appState.hub.selectedTip = 0;
 
       document.getElementById('support-modal-title').textContent = item.title;
       document.getElementById('support-modal-author').textContent = `Created by ${item.author} • Category: ${item.category}`;
       document.getElementById('support-modal-desc').textContent = item.description || '';
-      document.getElementById('custom-tip-input').value = defaultTip;
+      document.getElementById('custom-tip-input').value = 0;
       updateSupportButtonText();
 
       document.getElementById('support-modal').classList.remove('hidden');
@@ -1965,17 +1927,13 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
     };
 
     window.selectTipAmount = function (amt) {
-      const item = appState.hub.selectedItem;
-      const minAmt = item && item.pricingModel === 'fixed' ? Number(item.price || 0) : 0;
-      appState.hub.selectedTip = Math.max(minAmt, Number(amt || 0));
+      appState.hub.selectedTip = Math.max(0, Number(amt || 0));
       document.getElementById('custom-tip-input').value = appState.hub.selectedTip;
       updateSupportButtonText();
     };
 
     window.selectCustomTipAmount = function (val) {
-      const item = appState.hub.selectedItem;
-      const minAmt = item && item.pricingModel === 'fixed' ? Number(item.price || 0) : 0;
-      appState.hub.selectedTip = Math.max(minAmt, Number(val || 0));
+      appState.hub.selectedTip = Math.max(0, Number(val || 0));
       updateSupportButtonText();
     };
 
@@ -1994,7 +1952,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
 
       if (!appState.user) {
         closeSupportModal();
-        showToast('Sign in to add creations to your Library & Purchases.', 'amber');
+        showToast('Sign in to add creations to your Library.', 'amber');
         switchMainTab('account');
         return;
       }
@@ -2020,42 +1978,43 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           }
         }
 
-        if (!appState.hub.library.some(entry => entry.id === item.id)) {
-          await supabaseClient.from('transactions').insert({
-            creation_id: item.id,
-            buyer_id: appState.user.id,
-            creator_id: item.author_id,
-            stripe_session_id: 'free_' + appState.user.id + '_' + item.id + '_' + Date.now(),
-            gross_cents: 0,
-            creator_payout_cents: 0,
-            status: 'completed'
-          });
+        // Server-validated RPC inserts the $0 transaction row and atomically increments downloads
+        const { data: rpcRes, error: rpcErr } = await supabaseClient.rpc('claim_free_creation', {
+          p_creation_id: item.id
+        });
+        if (rpcErr) throw rpcErr;
 
-          appState.hub.library.unshift({
-            id: item.id,
-            title: item.title,
-            author: item.author,
-            category: item.category,
-            packageUrl: item.packageUrl || '',
-            sha256: item.sha256 || '',
-            paidAmount: 0,
-            acquiredAt: new Date().toISOString()
-          });
+        if (rpcRes && !rpcRes.already_owned) {
+          item.downloads = (item.downloads || 0) + 1;
         }
 
-        const nextDownloads = (item.downloads || 0) + 1;
-        item.downloads = nextDownloads;
-        await supabaseClient
-          .from('creations')
-          .update({ downloads: nextDownloads })
-          .eq('id', item.id);
-
+        await fetchSupabaseUserLibrary(appState.user.id);
         closeSupportModal();
         renderHubItems();
         renderMyLibrary();
         showToast(`Added "${item.title}" to your Library!`, 'success');
       } catch (err) {
         showToast(err.message || 'Could not process creation claim.', 'amber');
+      }
+    };
+
+    window.downloadProtectedPackage = async function (creationId) {
+      if (!appState.user) {
+        showToast('Sign in to download packages.', 'amber');
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.functions.invoke(
+          BLOCKSMITH_CONFIG.SIGNED_DOWNLOAD_FUNCTION,
+          { body: { creationId } }
+        );
+        if (error) throw error;
+        if (!data?.signedUrl) {
+          throw new Error('Signed download link unavailable.');
+        }
+        window.open(data.signedUrl, '_blank', 'noopener');
+      } catch (err) {
+        showToast(err.message || 'Could not generate signed download URL.', 'amber');
       }
     };
 
@@ -2079,7 +2038,9 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           </div>
           <div class="font-bold text-sm text-white">${escapeHtml(entry.title)}</div>
           <div class="text-xs text-slate-400">by ${escapeHtml(entry.author)}</div>
-          ${entry.packageUrl ? `<a href="${escapeHtml(entry.packageUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 text-xs font-bold text-prismcyan-400 hover:underline">Download Package</a>` : ''}
+          <button type="button" onclick="downloadProtectedPackage('${entry.id}')" class="inline-block mt-1 text-xs font-bold text-prismcyan-400 hover:underline">
+            Download Signed Package
+          </button>
         </div>
       `).join('');
     }
@@ -2117,12 +2078,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       document.getElementById('publish-modal').classList.add('hidden');
     };
 
-    window.toggleFixedPriceInput = function () {
-      const model = document.getElementById('pub-model')?.value;
-      const group = document.getElementById('pub-price-group');
-      if (group) group.classList.toggle('hidden', model !== 'fixed');
-    };
-
     async function computeFileSha256(file) {
       const buf = await file.arrayBuffer();
       const digest = await crypto.subtle.digest('SHA-256', buf);
@@ -2136,7 +2091,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const title = document.getElementById('pub-title').value.trim();
       const category = document.getElementById('pub-category').value;
       const pricingModel = document.getElementById('pub-model').value;
-      const price = pricingModel === 'fixed' ? Number(document.getElementById('pub-price').value || 1) : 0;
       const description = document.getElementById('pub-desc').value.trim();
       const pkgFile = document.getElementById('pub-package-file')?.files?.[0] || null;
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString(36);
@@ -2163,11 +2117,8 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           .from('packages')
           .upload(storagePath, pkgFile, { upsert: true });
         if (upErr) {
-          throw new Error(`Storage upload failed (${upErr.message}). Ensure the public "packages" bucket exists in Supabase.`);
+          throw new Error(`Storage upload failed (${upErr.message}).`);
         }
-
-        const { data: pubData } = supabaseClient.storage.from('packages').getPublicUrl(storagePath);
-        const packageUrl = pubData.publicUrl;
 
         const { data: inserted, error: insErr } = await supabaseClient
           .from('creations')
@@ -2177,8 +2128,8 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
             slug,
             category,
             pricing_model: pricingModel,
-            price_cents: Math.round(price * 100),
-            package_url: packageUrl,
+            price_cents: 0,
+            package_url: storagePath,
             sha256_hash: sha256Hash
           })
           .select()
@@ -2195,8 +2146,8 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           author: appState.profile.username || 'Creator',
           category,
           pricingModel,
-          price,
-          packageUrl,
+          price: 0,
+          packageUrl: storagePath,
           sha256: sha256Hash,
           downloads: 0,
           description
@@ -2204,7 +2155,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
 
         closePublishModal();
         e.target.reset();
-        toggleFixedPriceInput();
         renderHubItems();
         renderUserPublishedCreations();
         showToast(`Published "${title}" to the Fair Creation Hub!`, 'success');
