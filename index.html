@@ -1199,126 +1199,29 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       if (!appState.skinEditor.dataUrl) {
         ctx.fillStyle = '#1e2738';
         ctx.fillRect(0, 0, 64, 64);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(16, 22, 10, 10);
-        ctx.fillRect(38, 22, 10, 10);
-        ctx.fillRect(22, 42, 20, 6);
-        return;
-      }
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        ctx.clearRect(0, 0, 64, 64);
-        ctx.drawImage(img, 8, 8, 8, 8, 0, 0, 64, 64);
-        if (img.height === 64) {
-          ctx.drawImage(img, 40, 8, 8, 8, 0, 0, 64, 64);
-        }
-      };
-      img.src = appState.skinEditor.dataUrl;
-    }
-
-    // =========================================================================
-    // THREE.JS WEBGL 3D & 2D VOXEL SKIN ENGINE
-    // =========================================================================
-    function createDefaultBlankSkinDataUrl() {
-      const c = document.createElement('canvas');
-      c.width = 64;
-      c.height = 64;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#d9a077';
-      ctx.fillRect(8, 0, 16, 8);
-      ctx.fillRect(0, 8, 32, 8);
-      ctx.fillStyle = '#3b281c';
-      ctx.fillRect(8, 0, 16, 2);
-      ctx.fillRect(8, 8, 8, 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(9, 11, 2, 1);
-      ctx.fillRect(13, 11, 2, 1);
-      ctx.fillStyle = '#2563eb';
-      ctx.fillRect(10, 11, 1, 1);
-      ctx.fillRect(13, 11, 1, 1);
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fillRect(20, 16, 16, 4);
-      ctx.fillRect(16, 20, 24, 12);
-      ctx.fillStyle = '#d9a077';
-      ctx.fillRect(44, 16, 8, 4);
-      ctx.fillRect(40, 20, 16, 12);
-      ctx.fillStyle = '#0284c7';
-      ctx.fillRect(40, 20, 16, 4);
-      ctx.fillStyle = '#d9a077';
-      ctx.fillRect(36, 48, 8, 4);
-      ctx.fillRect(32, 52, 16, 12);
-      ctx.fillStyle = '#0284c7';
-      ctx.fillRect(32, 52, 16, 4);
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(4, 16, 8, 4);
-      ctx.fillRect(0, 20, 16, 12);
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(20, 48, 8, 4);
-      ctx.fillRect(16, 52, 16, 12);
-      return c.toDataURL('image/png');
-    }
-
-    function initThreeSkinViewer() {
-      const container = document.getElementById('three-skin-container');
-      if (!container || !window.THREE) return;
-
-      const w = container.clientWidth || 360;
-      const h = container.clientHeight || 320;
-
-      threeScene = new THREE.Scene();
-      threeCamera = new THREE.PerspectiveCamera(36, w / h, 0.1, 1000);
-      threeCamera.position.set(0, 2, 54);
-      threeCamera.lookAt(0, 0, 0);
-
-      threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      threeRenderer.setSize(w, h);
-      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      container.innerHTML = '';
-      container.appendChild(threeRenderer.domElement);
-
-      const ambient = new THREE.AmbientLight(0xffffff, 0.88);
-      threeScene.add(ambient);
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.35);
-      dirLight.position.set(20, 40, 35);
-      threeScene.add(dirLight);
-
-      playerGroup = new THREE.Group();
-      threeScene.add(playerGroup);
-
-      setupInteractiveCanvasEvents(threeRenderer.domElement);
-      loadSkinFromDataUrl(createDefaultBlankSkinDataUrl(), 'classic', false);
-      animateThreeSkin();
-    }
-
-    function resizeThreeSkinViewer() {
-      const container = document.getElementById('three-skin-container');
-      if (!container || !threeRenderer || !threeCamera) return;
-      const w = container.clientWidth || 360;
-      const h = container.clientHeight || 320;
-      threeCamera.aspect = w / h;
-      threeCamera.updateProjectionMatrix();
-      threeRenderer.setSize(w, h);
-    }
-
-    function createVoxelBoxMesh(w, h, d, uvRects, material, texW, texH) {
+    function createVoxelBoxMesh(w, h, d, uvRects, material, texW, texH, mirrorX = false) {
       const geom = new THREE.BoxGeometry(w, h, d);
       const uvAttr = geom.attributes.uv;
       const faceKeys = ['posX', 'negX', 'top', 'bottom', 'front', 'back'];
 
       for (let f = 0; f < 6; f++) {
-        const rect = uvRects[faceKeys[f]];
+        const key = faceKeys[f];
+        const rect = uvRects[key];
         if (!rect) continue;
         const [u0, v0, uw, uh] = rect;
         const eps = 0.0015;
-        const left = (u0 / texW) + eps;
-        const right = ((u0 + uw) / texW) - eps;
+        let left = (u0 / texW) + eps;
+        let right = ((u0 + uw) / texW) - eps;
+        if (mirrorX) {
+          const tmp = left;
+          left = right;
+          right = tmp;
+        }
         const top = 1 - (v0 / texH) - eps;
         const bottom = 1 - ((v0 + uh) / texH) + eps;
 
         const idx = f * 4;
-        if (faceKeys[f] === 'bottom') {
+        if (key === 'bottom') {
           uvAttr.setXY(idx + 0, left, bottom);
           uvAttr.setXY(idx + 1, right, bottom);
           uvAttr.setXY(idx + 2, left, top);
@@ -1334,6 +1237,39 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       return new THREE.Mesh(geom, material);
     }
 
+    function createBedrockBox(sizeArr, uvArr, inflate, material, mirror) {
+      const [sx, sy, sz] = sizeArr;
+      const [u, v] = uvArr;
+      const inf = (inflate || 0) * 2;
+      const w = sx + inf;
+      const h = sy + inf;
+      const d = sz + inf;
+      // Standard Bedrock box UV net:
+      // Top: [u + sz, v, sx, sz], Bottom: [u + sz + sx, v, sx, sz]
+      // Right (-X): [u, v + sz, sz, sy], Front (+Z): [u + sz, v + sz, sx, sy]
+      // Left (+X): [u + sz + sx, v + sz, sz, sy], Back (-Z): [u + 2*sz + sx, v + sz, sx, sy]
+      const rects = {
+        negX: [u, v + sz, sz, sy],
+        front: [u + sz, v + sz, sx, sy],
+        posX: [u + sz + sx, v + sz, sz, sy],
+        back: [u + 2 * sz + sx, v + sz, sx, sy],
+        top: [u + sz, v, sx, sz],
+        bottom: [u + sz + sx, v, sx, sz]
+      };
+      return createVoxelBoxMesh(w, h, d, rects, material, 64, 64, Boolean(mirror));
+    }
+
+    function isPlayerModelJsonLayout(img) {
+      // Sample pixel at (26, 4) where the blink strip sits in player.png
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const p = ctx.getImageData(26, 4, 1, 1).data;
+      return img.width === 64 && img.height === 64 && p[3] > 20;
+    }
+
     function buildPlayerRigFromImage(img) {
       if (!playerGroup) return;
       while (playerGroup.children.length > 0) {
@@ -1341,7 +1277,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       }
       overlayMeshes = [];
 
-      const isLegacy = img.height === 32;
       const normCanvas = document.createElement('canvas');
       normCanvas.width = 64;
       normCanvas.height = 64;
@@ -1349,7 +1284,8 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       nctx.imageSmoothingEnabled = false;
       nctx.drawImage(img, 0, 0);
 
-      if (isLegacy) {
+      const usePlayerModelRig = isPlayerModelJsonLayout(img);
+      if (!usePlayerModelRig && img.height === 32) {
         nctx.drawImage(img, 0, 16, 16, 16, 16, 48, 16, 16);
         nctx.drawImage(img, 40, 16, 16, 16, 32, 48, 16, 16);
       }
@@ -1372,147 +1308,211 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         side: THREE.FrontSide
       });
 
-      const armW = appState.skinEditor.armModel === 'slim' ? 3 : 4;
+      if (usePlayerModelRig) {
+        // Matches player_model.json bone pivots & cubes (centered around y = 0 for turntable)
+        const yOff = -16;
+        const lowerBody = createBedrockBox([8, 6, 4], [0, 26], 0, baseMat, false);
+        lowerBody.position.set(0, 15 + yOff, 0);
+        playerGroup.add(lowerBody);
 
-      const head = createVoxelBoxMesh(8, 8, 8, {
-        negX: [0, 8, 8, 8],
-        front: [8, 8, 8, 8],
-        posX: [16, 8, 8, 8],
-        back: [24, 8, 8, 8],
-        top: [8, 0, 8, 8],
-        bottom: [16, 0, 8, 8]
-      }, baseMat, 64, 64);
-      head.position.set(0, 10, 0);
-      playerGroup.add(head);
+        const upperBody = createBedrockBox([8, 6, 4], [0, 16], 0.1, baseMat, false);
+        upperBody.position.set(0, 21 + yOff, 0);
+        playerGroup.add(upperBody);
 
-      const hat = createVoxelBoxMesh(8.6, 8.6, 8.6, {
-        negX: [32, 8, 8, 8],
-        front: [40, 8, 8, 8],
-        posX: [48, 8, 8, 8],
-        back: [56, 8, 8, 8],
-        top: [40, 0, 8, 8],
-        bottom: [48, 0, 8, 8]
-      }, overlayMat, 64, 64);
-      hat.position.set(0, 10, 0);
-      playerGroup.add(hat);
-      overlayMeshes.push(hat);
+        const upperArmRight = createBedrockBox([3, 6, 4], [36, 16], 0, baseMat, false);
+        upperArmRight.position.set(-5.5, 21 + yOff, 0);
+        playerGroup.add(upperArmRight);
 
-      const torso = createVoxelBoxMesh(8, 12, 4, {
-        negX: [16, 20, 4, 12],
-        front: [20, 20, 8, 12],
-        posX: [28, 20, 4, 12],
-        back: [32, 20, 8, 12],
-        top: [20, 16, 8, 4],
-        bottom: [28, 16, 8, 4]
-      }, baseMat, 64, 64);
-      torso.position.set(0, 0, 0);
-      playerGroup.add(torso);
+        const lowerArmRight = createBedrockBox([3, 6, 4], [36, 26], 0.025, baseMat, false);
+        lowerArmRight.position.set(-5.5, 15 + yOff, 0);
+        playerGroup.add(lowerArmRight);
 
-      const jacket = createVoxelBoxMesh(8.26, 12.26, 4.26, {
-        negX: [16, 36, 4, 12],
-        front: [20, 36, 8, 12],
-        posX: [28, 36, 4, 12],
-        back: [32, 36, 8, 12],
-        top: [20, 32, 8, 4],
-        bottom: [28, 32, 8, 4]
-      }, overlayMat, 64, 64);
-      jacket.position.set(0, 0, 0);
-      playerGroup.add(jacket);
-      overlayMeshes.push(jacket);
+        const upperArmLeft = createBedrockBox([3, 6, 4], [50, 16], 0, baseMat, true);
+        upperArmLeft.position.set(5.5, 21 + yOff, 0);
+        playerGroup.add(upperArmLeft);
 
-      const rArmX = -(4 + armW / 2);
-      const rArm = createVoxelBoxMesh(armW, 12, 4, {
-        negX: [40, 20, 4, 12],
-        front: [44, 20, armW, 12],
-        posX: [44 + armW, 20, 4, 12],
-        back: [48 + armW, 20, armW, 12],
-        top: [44, 16, armW, 4],
-        bottom: [44 + armW, 16, armW, 4]
-      }, baseMat, 64, 64);
-      rArm.position.set(rArmX, 0, 0);
-      playerGroup.add(rArm);
+        const lowerArmLeft = createBedrockBox([3, 6, 4], [50, 26], 0.025, baseMat, true);
+        lowerArmLeft.position.set(5.5, 15 + yOff, 0);
+        playerGroup.add(lowerArmLeft);
 
-      const rSleeve = createVoxelBoxMesh(armW + 0.26, 12.26, 4.26, {
-        negX: [40, 36, 4, 12],
-        front: [44, 36, armW, 12],
-        posX: [44 + armW, 36, 4, 12],
-        back: [48 + armW, 36, armW, 12],
-        top: [44, 32, armW, 4],
-        bottom: [44 + armW, 32, armW, 4]
-      }, overlayMat, 64, 64);
-      rSleeve.position.set(rArmX, 0, 0);
-      playerGroup.add(rSleeve);
-      overlayMeshes.push(rSleeve);
+        const head = createBedrockBox([8, 8, 8], [0, 0], 0, baseMat, false);
+        head.position.set(0, 28 + yOff, 0);
+        playerGroup.add(head);
 
-      const lArmX = 4 + armW / 2;
-      const lArm = createVoxelBoxMesh(armW, 12, 4, {
-        negX: [32, 52, 4, 12],
-        front: [36, 52, armW, 12],
-        posX: [36 + armW, 52, 4, 12],
-        back: [40 + armW, 52, armW, 12],
-        top: [36, 48, armW, 4],
-        bottom: [36 + armW, 48, armW, 4]
-      }, baseMat, 64, 64);
-      lArm.position.set(lArmX, 0, 0);
-      playerGroup.add(lArm);
+        const hat = createBedrockBox([8, 8, 8], [32, 0], 0.2, overlayMat, false);
+        hat.position.set(0, 28 + yOff, 0);
+        playerGroup.add(hat);
+        overlayMeshes.push(hat);
 
-      const lSleeve = createVoxelBoxMesh(armW + 0.26, 12.26, 4.26, {
-        negX: [48, 52, 4, 12],
-        front: [52, 52, armW, 12],
-        posX: [52 + armW, 52, 4, 12],
-        back: [56 + armW, 52, armW, 12],
-        top: [52, 48, armW, 4],
-        bottom: [52 + armW, 48, armW, 4]
-      }, overlayMat, 64, 64);
-      lSleeve.position.set(lArmX, 0, 0);
-      playerGroup.add(lSleeve);
-      overlayMeshes.push(lSleeve);
+        const blinkGeom = new THREE.PlaneGeometry(8, 3);
+        const blinkUv = blinkGeom.attributes.uv;
+        blinkUv.setXY(0, 24 / 64, 1 - 3 / 64);
+        blinkUv.setXY(1, 32 / 64, 1 - 3 / 64);
+        blinkUv.setXY(2, 24 / 64, 1 - 6 / 64);
+        blinkUv.setXY(3, 32 / 64, 1 - 6 / 64);
+        const blinkMesh = new THREE.Mesh(blinkGeom, overlayMat);
+        blinkMesh.position.set(0, 27.5 + yOff, 4.22);
+        playerGroup.add(blinkMesh);
+        overlayMeshes.push(blinkMesh);
 
-      const rLeg = createVoxelBoxMesh(4, 12, 4, {
-        negX: [0, 20, 4, 12],
-        front: [4, 20, 4, 12],
-        posX: [8, 20, 4, 12],
-        back: [12, 20, 4, 12],
-        top: [4, 16, 4, 4],
-        bottom: [8, 16, 4, 4]
-      }, baseMat, 64, 64);
-      rLeg.position.set(-2, -12, 0);
-      playerGroup.add(rLeg);
+        const upperRightLeg = createBedrockBox([4, 6, 4], [0, 36], 0.025, baseMat, false);
+        upperRightLeg.position.set(-2, 9 + yOff, 0);
+        playerGroup.add(upperRightLeg);
 
-      const rPants = createVoxelBoxMesh(4.26, 12.26, 4.26, {
-        negX: [0, 36, 4, 12],
-        front: [4, 36, 4, 12],
-        posX: [8, 36, 4, 12],
-        back: [12, 36, 4, 12],
-        top: [4, 32, 4, 4],
-        bottom: [8, 32, 4, 4]
-      }, overlayMat, 64, 64);
-      rPants.position.set(-2, -12, 0);
-      playerGroup.add(rPants);
-      overlayMeshes.push(rPants);
+        const lowerRightLeg = createBedrockBox([4, 6, 4], [0, 46], 0.05, baseMat, false);
+        lowerRightLeg.position.set(-2, 3 + yOff, 0);
+        playerGroup.add(lowerRightLeg);
 
-      const lLeg = createVoxelBoxMesh(4, 12, 4, {
-        negX: [16, 52, 4, 12],
-        front: [20, 52, 4, 12],
-        posX: [24, 52, 4, 12],
-        back: [28, 52, 4, 12],
-        top: [20, 48, 4, 4],
-        bottom: [24, 48, 4, 4]
-      }, baseMat, 64, 64);
-      lLeg.position.set(2, -12, 0);
-      playerGroup.add(lLeg);
+        const upperLeftLeg = createBedrockBox([4, 6, 4], [16, 36], 0.025, baseMat, true);
+        upperLeftLeg.position.set(2, 9 + yOff, 0);
+        playerGroup.add(upperLeftLeg);
 
-      const lPants = createVoxelBoxMesh(4.26, 12.26, 4.26, {
-        negX: [0, 52, 4, 12],
-        front: [4, 52, 4, 12],
-        posX: [8, 52, 4, 12],
-        back: [12, 52, 4, 12],
-        top: [4, 48, 4, 4],
-        bottom: [8, 48, 4, 4]
-      }, overlayMat, 64, 64);
-      lPants.position.set(2, -12, 0);
-      playerGroup.add(lPants);
-      overlayMeshes.push(lPants);
+        const lowerLeftLeg = createBedrockBox([4, 6, 4], [16, 46], 0.05, baseMat, true);
+        lowerLeftLeg.position.set(2, 3 + yOff, 0);
+        playerGroup.add(lowerLeftLeg);
+      } else {
+        const armW = appState.skinEditor.armModel === 'slim' ? 3 : 4;
+
+        const head = createVoxelBoxMesh(8, 8, 8, {
+          negX: [0, 8, 8, 8],
+          front: [8, 8, 8, 8],
+          posX: [16, 8, 8, 8],
+          back: [24, 8, 8, 8],
+          top: [8, 0, 8, 8],
+          bottom: [16, 0, 8, 8]
+        }, baseMat, 64, 64);
+        head.position.set(0, 10, 0);
+        playerGroup.add(head);
+
+        const hat = createVoxelBoxMesh(8.6, 8.6, 8.6, {
+          negX: [32, 8, 8, 8],
+          front: [40, 8, 8, 8],
+          posX: [48, 8, 8, 8],
+          back: [56, 8, 8, 8],
+          top: [40, 0, 8, 8],
+          bottom: [48, 0, 8, 8]
+        }, overlayMat, 64, 64);
+        hat.position.set(0, 10, 0);
+        playerGroup.add(hat);
+        overlayMeshes.push(hat);
+
+        const torso = createVoxelBoxMesh(8, 12, 4, {
+          negX: [16, 20, 4, 12],
+          front: [20, 20, 8, 12],
+          posX: [28, 20, 4, 12],
+          back: [32, 20, 8, 12],
+          top: [20, 16, 8, 4],
+          bottom: [28, 16, 8, 4]
+        }, baseMat, 64, 64);
+        torso.position.set(0, 0, 0);
+        playerGroup.add(torso);
+
+        const jacket = createVoxelBoxMesh(8.26, 12.26, 4.26, {
+          negX: [16, 36, 4, 12],
+          front: [20, 36, 8, 12],
+          posX: [28, 36, 4, 12],
+          back: [32, 36, 8, 12],
+          top: [20, 32, 8, 4],
+          bottom: [28, 32, 8, 4]
+        }, overlayMat, 64, 64);
+        jacket.position.set(0, 0, 0);
+        playerGroup.add(jacket);
+        overlayMeshes.push(jacket);
+
+        const rArmX = -(4 + armW / 2);
+        const rArm = createVoxelBoxMesh(armW, 12, 4, {
+          negX: [40, 20, 4, 12],
+          front: [44, 20, armW, 12],
+          posX: [44 + armW, 20, 4, 12],
+          back: [48 + armW, 20, armW, 12],
+          top: [44, 16, armW, 4],
+          bottom: [44 + armW, 16, armW, 4]
+        }, baseMat, 64, 64);
+        rArm.position.set(rArmX, 0, 0);
+        playerGroup.add(rArm);
+
+        const rSleeve = createVoxelBoxMesh(armW + 0.26, 12.26, 4.26, {
+          negX: [40, 36, 4, 12],
+          front: [44, 36, armW, 12],
+          posX: [44 + armW, 36, 4, 12],
+          back: [48 + armW, 36, armW, 12],
+          top: [44, 32, armW, 4],
+          bottom: [44 + armW, 32, armW, 4]
+        }, overlayMat, 64, 64);
+        rSleeve.position.set(rArmX, 0, 0);
+        playerGroup.add(rSleeve);
+        overlayMeshes.push(rSleeve);
+
+        const lArmX = 4 + armW / 2;
+        const lArm = createVoxelBoxMesh(armW, 12, 4, {
+          negX: [32, 52, 4, 12],
+          front: [36, 52, armW, 12],
+          posX: [36 + armW, 52, 4, 12],
+          back: [40 + armW, 52, armW, 12],
+          top: [36, 48, armW, 4],
+          bottom: [36 + armW, 48, armW, 4]
+        }, baseMat, 64, 64);
+        lArm.position.set(lArmX, 0, 0);
+        playerGroup.add(lArm);
+
+        const lSleeve = createVoxelBoxMesh(armW + 0.26, 12.26, 4.26, {
+          negX: [48, 52, 4, 12],
+          front: [52, 52, armW, 12],
+          posX: [52 + armW, 52, 4, 12],
+          back: [56 + armW, 52, armW, 12],
+          top: [52, 48, armW, 4],
+          bottom: [52 + armW, 48, armW, 4]
+        }, overlayMat, 64, 64);
+        lSleeve.position.set(lArmX, 0, 0);
+        playerGroup.add(lSleeve);
+        overlayMeshes.push(lSleeve);
+
+        const rLeg = createVoxelBoxMesh(4, 12, 4, {
+          negX: [0, 20, 4, 12],
+          front: [4, 20, 4, 12],
+          posX: [8, 20, 4, 12],
+          back: [12, 20, 4, 12],
+          top: [4, 16, 4, 4],
+          bottom: [8, 16, 4, 4]
+        }, baseMat, 64, 64);
+        rLeg.position.set(-2, -12, 0);
+        playerGroup.add(rLeg);
+
+        const rPants = createVoxelBoxMesh(4.26, 12.26, 4.26, {
+          negX: [0, 36, 4, 12],
+          front: [4, 36, 4, 12],
+          posX: [8, 36, 4, 12],
+          back: [12, 36, 4, 12],
+          top: [4, 32, 4, 4],
+          bottom: [8, 32, 4, 4]
+        }, overlayMat, 64, 64);
+        rPants.position.set(-2, -12, 0);
+        playerGroup.add(rPants);
+        overlayMeshes.push(rPants);
+
+        const lLeg = createVoxelBoxMesh(4, 12, 4, {
+          negX: [16, 52, 4, 12],
+          front: [20, 52, 4, 12],
+          posX: [24, 52, 4, 12],
+          back: [28, 52, 4, 12],
+          top: [20, 48, 4, 4],
+          bottom: [24, 48, 4, 4]
+        }, baseMat, 64, 64);
+        lLeg.position.set(2, -12, 0);
+        playerGroup.add(lLeg);
+
+        const lPants = createVoxelBoxMesh(4.26, 12.26, 4.26, {
+          negX: [0, 52, 4, 12],
+          front: [4, 52, 4, 12],
+          posX: [8, 52, 4, 12],
+          back: [12, 52, 4, 12],
+          top: [4, 48, 4, 4],
+          bottom: [8, 48, 4, 4]
+        }, overlayMat, 64, 64);
+        lPants.position.set(2, -12, 0);
+        playerGroup.add(lPants);
+        overlayMeshes.push(lPants);
+      }
 
       const capeGeom = new THREE.BoxGeometry(10, 16, 1);
       const capeMat = new THREE.MeshLambertMaterial({ color: 0x0ea5e9 });
@@ -1586,6 +1586,30 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const ctx = c.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, 128, 128);
+
+      if (isPlayerModelJsonLayout(img)) {
+        // Front 2D composite using player_model.json UVs
+        ctx.drawImage(img, 8, 8, 8, 8, 24, 8, 24, 24);
+        ctx.drawImage(img, 40, 8, 8, 8, 24, 8, 24, 24);
+        ctx.drawImage(img, 4, 20, 8, 6, 24, 32, 24, 18);
+        ctx.drawImage(img, 4, 30, 8, 6, 24, 50, 24, 18);
+        ctx.drawImage(img, 39, 20, 3, 6, 15, 32, 9, 18);
+        ctx.drawImage(img, 39, 30, 3, 6, 15, 50, 9, 18);
+        ctx.drawImage(img, 54, 20, 3, 6, 48, 32, 9, 18);
+        ctx.drawImage(img, 54, 30, 3, 6, 48, 50, 9, 18);
+        ctx.drawImage(img, 4, 40, 4, 6, 24, 68, 12, 18);
+        ctx.drawImage(img, 4, 50, 4, 6, 24, 86, 12, 18);
+        ctx.drawImage(img, 20, 40, 4, 6, 36, 68, 12, 18);
+        ctx.drawImage(img, 20, 50, 4, 6, 36, 86, 12, 18);
+
+        // Back 2D composite
+        ctx.drawImage(img, 24, 8, 8, 8, 80, 8, 24, 24);
+        ctx.drawImage(img, 56, 8, 8, 8, 80, 8, 24, 24);
+        ctx.drawImage(img, 16, 20, 8, 6, 80, 32, 24, 18);
+        ctx.drawImage(img, 16, 30, 8, 6, 80, 50, 24, 18);
+        return;
+      }
+
       ctx.drawImage(img, 8, 8, 8, 8, 24, 12, 24, 24);
       ctx.drawImage(img, 20, 20, 8, 12, 24, 36, 24, 36);
       ctx.drawImage(img, 44, 20, 4, 12, 12, 36, 12, 36);
