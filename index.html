@@ -2,12 +2,11 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BlockSmith Engine &amp; Fair Creation Hub | Open-Source C++20 Voxel Engine</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -23,12 +22,18 @@
           },
           colors: {
             slatevoxel: {
-              950: '#0a0d12',
-              900: '#111620',
-              850: '#171e2b',
-              800: '#1e2738',
-              700: '#2b364c',
-              600: '#45536e',
+              950: '#0a0f12',
+              900: '#10181d',
+              850: '#162027',
+              800: '#1d2a33',
+              700: '#2a3c48',
+              600: '#425b6b',
+            },
+            emeraldforge: {
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#34d399',
+              600: '#10b981',
             },
             amberforge: {
               400: '#f5be58',
@@ -36,6 +41,7 @@
               600: '#be8020',
             },
             prismcyan: {
+              300: '#7dd3fc',
               400: '#38bdf8',
               500: '#0ea5e9',
               600: '#0284c7',
@@ -48,36 +54,40 @@
   <style>
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-    body {
-      background-color: #0a0d12;
-      color: #e2e8f0;
+    html, body {
+      max-width: 100%;
       overflow-x: hidden;
     }
+    body {
+      background-color: #0a0f12;
+      color: #e2e8f0;
+    }
     .voxel-panel {
-      background: linear-gradient(180deg, #19202e 0%, #111620 100%);
-      border: 2px solid #2b364c;
+      background: linear-gradient(180deg, #162128 0%, #10171c 100%);
+      border: 1.5px solid #2a3c48;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
         inset 0 -2px 0 rgba(0, 0, 0, 0.45),
-        0 10px 24px rgba(0, 0, 0, 0.45);
+        0 12px 28px rgba(0, 0, 0, 0.45);
     }
     .voxel-panel-amber {
-      background: linear-gradient(180deg, #241d16 0%, #16120e 100%);
-      border: 2px solid #6b4c23;
+      background: linear-gradient(180deg, #221d15 0%, #14120e 100%);
+      border: 1.5px solid #6b4c23;
       box-shadow:
-        inset 0 1px 0 rgba(245, 190, 88, 0.16),
+        inset 0 1px 0 rgba(245, 190, 88, 0.14),
         inset 0 -2px 0 rgba(0, 0, 0, 0.55),
-        0 10px 24px rgba(0, 0, 0, 0.45);
+        0 12px 28px rgba(0, 0, 0, 0.45);
     }
     .voxel-btn {
       transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.12s ease;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.4);
     }
     .voxel-btn:hover {
-      filter: brightness(1.08);
+      filter: brightness(1.07);
     }
     .voxel-btn:active {
       transform: translateY(1px);
@@ -88,176 +98,257 @@
       image-rendering: crisp-edges;
     }
     .bg-voxel-grid {
-      background-size: 32px 32px;
+      background-size: 36px 36px;
       background-image:
-        linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+        linear-gradient(to right, rgba(52, 211, 153, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(52, 211, 153, 0.035) 1px, transparent 1px);
+    }
+    .hero-terrain-glow {
+      background:
+        radial-gradient(circle at 78% 28%, rgba(52, 211, 153, 0.16) 0%, rgba(14, 165, 233, 0.08) 34%, transparent 66%),
+        linear-gradient(135deg, #131d24 0%, #0e151a 55%, #121c22 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
     ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0a0d12;
+      background: #0a0f12;
     }
     ::-webkit-scrollbar-thumb {
-      background: #2b364c;
+      background: #2a3c48;
       border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #45536e;
+      background: #425b6b;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-voxel-grid selection:bg-prismcyan-500 selection:text-slate-950">
+<body class="min-h-screen flex flex-col bg-voxel-grid selection:bg-emeraldforge-400 selection:text-slate-950">
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none sm:max-w-sm"></div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-slatevoxel-950/95 backdrop-blur-md border-b-2 border-slatevoxel-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-40 bg-slatevoxel-950/95 backdrop-blur-md border-b border-slatevoxel-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5">
       <!-- Brand Identity -->
-      <button onclick="switchMainTab('engine')" class="flex items-center gap-3 text-left group shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-prismcyan-500/15 border-2 border-prismcyan-500/50 flex items-center justify-center text-prismcyan-400 group-hover:border-prismcyan-400 transition">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <button onclick="switchMainTab('engine')" class="flex items-center gap-2.5 text-left group shrink-0 min-h-[40px]">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emeraldforge-500/15 border border-emeraldforge-500/50 flex items-center justify-center text-emeraldforge-400 group-hover:border-emeraldforge-400 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
             <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
             <line x1="12" y1="22" x2="12" y2="15.5"/>
             <polyline points="22 8.5 12 15.5 2 8.5"/>
           </svg>
         </div>
         <div>
-          <div class="font-display font-bold text-base sm:text-lg tracking-tight text-white flex items-center gap-2">
+          <div class="font-display font-bold text-sm sm:text-lg tracking-normal text-white flex items-center gap-1.5 sm:gap-2">
             <span>BLOCKSMITH</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-prismcyan-500/20 text-prismcyan-300 border border-prismcyan-500/40">v0.4.2-SDK</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-slatevoxel-850 text-emeraldforge-300 border border-slatevoxel-700">v0.4.2-SDK</span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">C++20 / Vulkan Voxel Engine &amp; Fair Creation Hub</p>
+          <p class="text-[11px] text-slate-400 hidden lg:block">C++20 / Vulkan Voxel Engine &amp; Fair Creation Hub</p>
         </div>
       </button>
 
-      <!-- Main Navigation Tabs -->
-      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-1">
-        <button onclick="switchMainTab('engine')" data-maintab="engine" class="main-tab-btn voxel-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-prismcyan-500 text-slate-950">
-          Engine &amp; SDK
-        </button>
-        <button onclick="switchMainTab('hub')" data-maintab="hub" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-300 hover:text-white">
-          Creation Hub
-        </button>
-        <button onclick="switchMainTab('account')" data-maintab="account" class="main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-300 hover:text-white">
-          My Account &amp; Skins
-        </button>
-      </nav>
-
       <!-- Backend Status & Account Pill -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div id="backend-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-300">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 md:order-3">
+        <div id="backend-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emeraldforge-500/10 border border-emeraldforge-500/40 text-[10px] font-mono font-bold text-emeraldforge-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emeraldforge-400 animate-pulse"></span>
           <span>SUPABASE LIVE</span>
         </div>
-        <div id="account-pill-area" class="flex items-center gap-2"></div>
+        <div id="account-pill-area" class="flex items-center gap-1.5 sm:gap-2"></div>
       </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav aria-label="Primary Navigation" class="w-full md:w-auto md:order-2 grid grid-cols-3 md:flex items-center gap-1 sm:gap-2 pt-1.5 md:pt-0 border-t border-slatevoxel-800/80 md:border-t-0">
+        <button onclick="switchMainTab('engine')" data-maintab="engine" class="main-tab-btn voxel-btn min-h-[38px] px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-center whitespace-nowrap bg-emeraldforge-400 text-slate-950">
+          Engine &amp; SDK
+        </button>
+        <button onclick="switchMainTab('hub')" data-maintab="hub" class="main-tab-btn min-h-[38px] px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-semibold text-center whitespace-nowrap text-slate-300 hover:text-white">
+          Creation Hub
+        </button>
+        <button onclick="switchMainTab('account')" data-maintab="account" class="main-tab-btn min-h-[38px] px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-semibold text-center whitespace-nowrap text-slate-300 hover:text-white">
+          Account
+        </button>
+      </nav>
     </div>
   </header>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-5 sm:py-9">
 
     <!-- ===================================================================== -->
     <!-- VIEW 1: BLOCKSMITH ENGINE & SDK                                       -->
     <!-- ===================================================================== -->
-    <section id="view-engine" class="space-y-12">
-      <!-- Hero Section -->
-      <div class="voxel-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-prismcyan-500/15 border border-prismcyan-500/40 text-prismcyan-300 text-xs font-mono font-bold">
+    <section id="view-engine" class="space-y-8 sm:space-y-12">
+
+      <!-- Hero & Live Runtime Specs Split -->
+      <div class="voxel-panel hero-terrain-glow rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 relative overflow-hidden">
+        <!-- Decorative Isometric Voxel Wireframe SVG -->
+        <svg aria-hidden="true" class="pointer-events-none absolute -right-10 -bottom-10 w-64 h-64 sm:w-96 sm:h-96 text-emeraldforge-400/15" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+          <polygon points="100,16 176,60 176,144 100,188 24,144 24,60" />
+          <polyline points="24,60 100,104 176,60" />
+          <line x1="100" y1="104" x2="100" y2="188" />
+          <polygon points="100,44 148,72 148,128 100,156 52,128 52,72" stroke-dasharray="3 3" />
+          <line x1="100" y1="16" x2="100" y2="44" />
+          <line x1="176" y1="144" x2="148" y2="128" />
+          <line x1="24" y1="144" x2="52" y2="128" />
+        </svg>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <!-- Left Column: Headline, Description, Primary CTAs -->
+          <div class="lg:col-span-7 space-y-4 sm:space-y-5">
+            <div class="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-emeraldforge-500/15 border border-emeraldforge-500/40 text-emeraldforge-300 text-[11px] font-mono font-bold">
               <span>LGPL-3.0 CORE</span>
               <span>&bull;</span>
               <span>C++20 / VULKAN 1.3 &amp; OPENGL 3.3</span>
             </div>
-            <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-              Build Voxel Worlds <span class="text-prismcyan-400">Without Limits.</span>
+
+            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white tracking-normal leading-[1.15]">
+              BUILD VOXEL WORLDS <span class="text-emeraldforge-400">WITHOUT LIMITS.</span>
             </h1>
+
             <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-              BlockSmith is a modular, high-throughput C++20 voxel game engine built for deterministic physics, LuaJIT + sol2 modding, Bedrock-compatible <code class="text-prismcyan-300 font-mono">.geo.json</code> entity rigs, and instant creator publishing with zero proprietary lock-in.
+              C++20 / Vulkan 1.3 voxel engine &amp; Fair Creation Hub. Open-source, deterministic physics, Lua 5.4 + sol2 modding, and Bedrock-compatible <code class="text-emeraldforge-300 font-mono">.geo.json</code> entity rigs with zero lock-in.
             </p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="#sdk-downloads" class="voxel-btn px-5 py-3 rounded-xl bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-sm">
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+              <a href="#sdk-downloads" class="voxel-btn min-h-[44px] px-5 py-3 rounded-xl bg-emeraldforge-400 hover:bg-emeraldforge-300 text-slate-950 font-extrabold text-sm text-center flex items-center justify-center">
                 Download Engine SDK
               </a>
-              <button onclick="switchMainTab('hub')" class="voxel-btn px-5 py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">
+              <button onclick="switchMainTab('hub')" class="voxel-btn min-h-[44px] px-5 py-3 rounded-xl bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-white font-bold text-sm text-center">
                 Explore Creation Hub
               </button>
-              <button onclick="switchMainTab('account')" class="voxel-btn px-4 py-3 rounded-xl bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-white font-bold text-sm">
-                Upload 3D Voxel Skin
+              <button onclick="openPublishModal()" class="voxel-btn min-h-[44px] px-4 py-3 rounded-xl bg-slatevoxel-900/90 hover:bg-slatevoxel-800 border border-emeraldforge-500/40 text-emeraldforge-300 font-bold text-sm text-center">
+                Publish a Creation
               </button>
             </div>
           </div>
 
-          <!-- Runtime Specs Terminal Card -->
+          <!-- Right Column: Runtime Specs Terminal -->
           <div class="lg:col-span-5">
-            <div class="rounded-2xl bg-slatevoxel-950 border-2 border-slatevoxel-700 p-5 font-mono text-xs space-y-3 shadow-2xl">
-              <div class="flex items-center justify-between border-b border-slatevoxel-800 pb-2.5">
-                <span class="text-prismcyan-400 font-bold">$ blocksmith_runtime --specs</span>
-                <span class="text-emerald-400 font-bold">READY</span>
+            <div class="rounded-2xl bg-slatevoxel-950/95 border border-slatevoxel-700 overflow-hidden shadow-2xl">
+              <div class="flex items-center justify-between px-4 py-2.5 bg-slatevoxel-900 border-b border-slatevoxel-800">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400/90"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amberforge-400/90"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emeraldforge-400/90"></span>
+                </div>
+                <span class="text-[11px] font-mono text-emeraldforge-300 font-bold">READY</span>
               </div>
-              <div class="grid grid-cols-2 gap-y-2 text-[11px]">
-                <span class="text-slate-400">Core Language:</span><span class="text-white font-semibold">C++20 (Zero-GC)</span>
-                <span class="text-slate-400">Render Backends:</span><span class="text-white font-semibold">Vulkan 1.3 / OpenGL 3.3</span>
-                <span class="text-slate-400">Scripting API:</span><span class="text-white font-semibold">LuaJIT 2.1 + sol2</span>
-                <span class="text-slate-400">Mesh &amp; Rig Format:</span><span class="text-white font-semibold">Bedrock .geo.json</span>
-                <span class="text-slate-400">Networking:</span><span class="text-white font-semibold">ENet Reliable UDP</span>
-                <span class="text-slate-400">Spatial Audio:</span><span class="text-white font-semibold">OpenAL Soft HRTF</span>
-                <span class="text-slate-400">Target Hardware:</span><span class="text-white font-semibold">Win64 / Linux / RPi 5</span>
+              <div class="p-4 font-mono text-xs space-y-2.5">
+                <div class="text-emeraldforge-400 font-bold">$ blocksmith_runtime --specs</div>
+                <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
+                  <span class="text-slate-400">Core Language:</span><span class="text-white font-semibold">C++20 (Zero-GC)</span>
+                  <span class="text-slate-400">Render Backends:</span><span class="text-white font-semibold">Vulkan 1.3 / OpenGL 3.3</span>
+                  <span class="text-slate-400">Scripting API:</span><span class="text-white font-semibold">Lua 5.4 + sol2</span>
+                  <span class="text-slate-400">Mesh &amp; Rig Format:</span><span class="text-white font-semibold">Bedrock .geo.json</span>
+                  <span class="text-slate-400">Networking:</span><span class="text-white font-semibold">ENet Reliable UDP</span>
+                  <span class="text-slate-400">Target Hardware:</span><span class="text-white font-semibold">Win64 / macOS / Linux / RPi 5</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Core Architecture Grid -->
+      <!-- Fair Creation Hub Live Preview Strip (With Photos) -->
+      <div class="space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Popular &amp; Newly Added</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Downloadable free &amp; open mods, worlds, and texture packs &mdash; zero locked tokens.</p>
+          </div>
+          <button onclick="switchMainTab('hub')" class="self-start sm:self-auto text-xs font-bold text-emeraldforge-400 hover:text-emeraldforge-300 py-1">
+            Browse All Creations &rarr;
+          </button>
+        </div>
+        <div id="landing-hub-preview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+      </div>
+
+      <!-- Core Architecture Diagram Cards -->
       <div class="space-y-4">
-        <h2 class="font-display text-2xl font-bold text-white">Engine Architecture</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div class="voxel-panel rounded-2xl p-5 space-y-2">
-            <div class="text-xs font-mono font-bold text-prismcyan-400 uppercase">01 // Meshing &amp; Lighting</div>
-            <h3 class="font-display text-lg font-bold text-white">Greedy Chunk Mesher &amp; Flood-Fill Voxel GI</h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Multi-threaded 32&sup3; chunk meshing with per-vertex ambient occlusion and RGB flood-fill light propagation at 240+ FPS.</p>
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Engine Architecture</h2>
+          <span class="text-[11px] font-mono text-slate-400 hidden sm:inline">MODULAR SUBSYSTEMS</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div class="voxel-panel rounded-2xl p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-emeraldforge-400 uppercase">01 // Meshing &amp; Lighting</span>
+              <svg class="w-5 h-5 text-emeraldforge-400/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+                <polyline points="3 7 12 12 21 7"/>
+                <line x1="12" y1="12" x2="12" y2="22"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white">Greedy Chunk Mesher &amp; Flood-Fill GI</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Multi-threaded 32&sup3; chunk meshing with per-vertex ambient occlusion and RGB flood-fill voxel light propagation.</p>
           </div>
-          <div class="voxel-panel rounded-2xl p-5 space-y-2">
-            <div class="text-xs font-mono font-bold text-amberforge-400 uppercase">02 // Sandboxed Modding</div>
-            <h3 class="font-display text-lg font-bold text-white">Server-Authoritative LuaJIT API</h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Register custom blocks, items, biomes, crafting stations, and declarative C++ HUD windows in pure Lua with automatic client asset sync.</p>
+          <div class="voxel-panel rounded-2xl p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-prismcyan-400 uppercase">02 // Sandboxed Modding</span>
+              <svg class="w-5 h-5 text-prismcyan-400/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="16 18 22 12 16 6"/>
+                <polyline points="8 6 2 12 8 18"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white">Lua 5.4 Sandboxed API</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Register custom blocks, items, biomes, crafting stations, and declarative C++ HUD windows in Lua 5.4 with automatic client sync.</p>
           </div>
-          <div class="voxel-panel rounded-2xl p-5 space-y-2">
-            <div class="text-xs font-mono font-bold text-emerald-400 uppercase">03 // Unified Identity</div>
-            <h3 class="font-display text-lg font-bold text-white">BlockSmith Studio ID &amp; Skin Sync</h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Players upload 64&times;64 skins once on the web and pull them straight into any multiplayer server via localhost loopback OAuth.</p>
+          <div class="voxel-panel rounded-2xl p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-amberforge-400 uppercase">03 // Studio Identity</span>
+              <svg class="w-5 h-5 text-amberforge-400/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white">BlockSmith Studio ID &amp; Auth</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Publish mods, worlds, texture packs, and blueprints under your creator profile and sign in from the engine via loopback callback.</p>
           </div>
         </div>
       </div>
 
-      <!-- SDK Downloads -->
+      <!-- SDK Downloads (Win64, macOS, Linux, ARM64) -->
       <div id="sdk-downloads" class="space-y-4">
-        <h2 class="font-display text-2xl font-bold text-white">Download BlockSmith SDK (v0.4.2-alpha)</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Download BlockSmith SDK (v0.4.2-alpha)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           <div class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div>
-              <span class="text-xs font-mono font-bold text-prismcyan-400">WINDOWS X64 (MSVC / VULKAN)</span>
+              <span class="text-xs font-mono font-bold text-emeraldforge-400">WINDOWS X64 (MSVC / VULKAN)</span>
               <h3 class="font-display text-lg font-bold text-white mt-1">BlockSmith-0.4.2-win64.zip</h3>
-              <p class="text-xs text-slate-400 mt-1">Includes runtime binary, LuaJIT headers, Bedrock model viewer, and sample base mod.</p>
+              <p class="text-xs text-slate-400 mt-1">Includes runtime binary, Lua 5.4 headers, Bedrock model viewer, and sample base mod.</p>
             </div>
-            <button onclick="showToast('Windows x64 SDK package queued for download.', 'success')" class="voxel-btn w-full py-2.5 rounded-xl bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-xs">
+            <button onclick="showToast('Windows x64 SDK package queued for download.', 'success')" class="voxel-btn min-h-[44px] w-full py-2.5 rounded-xl bg-emeraldforge-400 hover:bg-emeraldforge-300 text-slate-950 font-extrabold text-xs">
               Download Win64 SDK (42 MB)
             </button>
           </div>
           <div class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div>
-              <span class="text-xs font-mono font-bold text-emerald-400">LINUX X86_64 (APPIMAGE + CMAKE)</span>
+              <span class="text-xs font-mono font-bold text-emeraldforge-300">MACOS (APPLE SILICON &amp; INTEL)</span>
+              <h3 class="font-display text-lg font-bold text-white mt-1">BlockSmith-0.4.2-macos.tar.gz</h3>
+              <p class="text-xs text-slate-400 mt-1">Native macOS bundle for Apple Silicon (ARM64) and Intel (x86_64) with CMake &amp; Lua 5.4.</p>
+            </div>
+            <button onclick="showToast('macOS SDK package queued for download.', 'success')" class="voxel-btn min-h-[44px] w-full py-2.5 rounded-xl bg-emeraldforge-400 hover:bg-emeraldforge-300 text-slate-950 font-extrabold text-xs">
+              Download macOS SDK (40 MB)
+            </button>
+          </div>
+          <div class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="text-xs font-mono font-bold text-prismcyan-400">LINUX X86_64 (APPIMAGE + CMAKE)</span>
               <h3 class="font-display text-lg font-bold text-white mt-1">BlockSmith-0.4.2-linux64.tar.gz</h3>
               <p class="text-xs text-slate-400 mt-1">Portable AppImage plus full CMakeLists.txt source tree and headless dedicated server.</p>
             </div>
-            <button onclick="showToast('Linux x86_64 SDK package queued for download.', 'success')" class="voxel-btn w-full py-2.5 rounded-xl bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-white font-bold text-xs">
+            <button onclick="showToast('Linux x86_64 SDK package queued for download.', 'success')" class="voxel-btn min-h-[44px] w-full py-2.5 rounded-xl bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-white font-bold text-xs">
               Download Linux SDK (38 MB)
             </button>
           </div>
@@ -267,7 +358,7 @@
               <h3 class="font-display text-lg font-bold text-white mt-1">BlockSmith-0.4.2-arm64.tar.gz</h3>
               <p class="text-xs text-slate-400 mt-1">Hardware-optimized V3D renderer build for Raspberry Pi 5 and Linux ARM64 boards.</p>
             </div>
-            <button onclick="showToast('ARM64 / Raspberry Pi 5 SDK package queued.', 'success')" class="voxel-btn w-full py-2.5 rounded-xl bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-white font-bold text-xs">
+            <button onclick="showToast('ARM64 / Raspberry Pi 5 SDK package queued.', 'success')" class="voxel-btn min-h-[44px] w-full py-2.5 rounded-xl bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-white font-bold text-xs">
               Download ARM64 SDK (34 MB)
             </button>
           </div>
@@ -278,71 +369,71 @@
     <!-- ===================================================================== -->
     <!-- VIEW 2: FAIR CREATION HUB (FREE DOWNLOADS)                            -->
     <!-- ===================================================================== -->
-    <section id="view-hub" class="hidden space-y-8">
-      <div class="voxel-panel-amber rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+    <section id="view-hub" class="hidden space-y-6 sm:space-y-8">
+      <div class="voxel-panel-amber rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
         <div class="space-y-2 max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberforge-500/20 border border-amberforge-500/40 text-amberforge-300 text-xs font-mono font-bold">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberforge-500/20 border border-amberforge-500/40 text-amberforge-300 text-[11px] font-mono font-bold">
             THE FAIR CREATION PLEDGE &bull; ZERO LOCKED TOKENS
           </div>
-          <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white">BlockSmith Fair Creation Hub</h1>
+          <h1 class="font-display text-2xl sm:text-4xl font-bold text-white">BlockSmith Fair Creation Hub</h1>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Everything here is <strong>free</strong>. Creators keep their copyright and pick a license; anyone can download a mod, texture pack or game without an account. Sign in only to publish.
           </p>
         </div>
-        <button onclick="openPublishModal()" class="voxel-btn px-5 py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm shrink-0">
+        <button onclick="openPublishModal()" class="voxel-btn min-h-[44px] w-full sm:w-auto px-5 py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm shrink-0">
           + Publish Creation
         </button>
       </div>
 
       <!-- Filter & Search Bar -->
-      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="filterHubCategory('all')" data-hubcat="all" class="hub-cat-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-amberforge-500 text-slate-950">All</button>
-          <button onclick="filterHubCategory('mods')" data-hubcat="mods" class="hub-cat-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Mods</button>
-          <button onclick="filterHubCategory('worlds')" data-hubcat="worlds" class="hub-cat-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Worlds</button>
-          <button onclick="filterHubCategory('skins')" data-hubcat="skins" class="hub-cat-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Skin Packs</button>
-          <button onclick="filterHubCategory('textures')" data-hubcat="textures" class="hub-cat-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Textures</button>
-          <button onclick="filterHubCategory('blueprints')" data-hubcat="blueprints" class="hub-cat-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Blueprints</button>
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="filterHubCategory('all')" data-hubcat="all" class="hub-cat-btn min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-bold shrink-0 bg-amberforge-500 text-slate-950">All</button>
+          <button onclick="filterHubCategory('mods')" data-hubcat="mods" class="hub-cat-btn min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0 bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Mods</button>
+          <button onclick="filterHubCategory('worlds')" data-hubcat="worlds" class="hub-cat-btn min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0 bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Worlds</button>
+          <button onclick="filterHubCategory('skins')" data-hubcat="skins" class="hub-cat-btn min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0 bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Skin Packs</button>
+          <button onclick="filterHubCategory('textures')" data-hubcat="textures" class="hub-cat-btn min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0 bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Textures</button>
+          <button onclick="filterHubCategory('blueprints')" data-hubcat="blueprints" class="hub-cat-btn min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0 bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700">Blueprints</button>
         </div>
 
-        <div class="flex items-center gap-2">
-          <select id="hub-status-filter" onchange="renderHubItems()" aria-label="Filter by status" class="px-2.5 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white">
+        <div class="grid grid-cols-1 sm:flex items-center gap-2">
+          <select id="hub-status-filter" onchange="renderHubItems()" aria-label="Filter by status" class="min-h-[40px] px-3 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white">
             <option value="all">Any status</option>
             <option value="complete">Complete</option>
             <option value="beta">Beta</option>
             <option value="wip">Work in progress</option>
           </select>
-          <input id="hub-search-input" oninput="renderHubItems()" type="text" placeholder="Search creations..." class="px-3.5 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white focus:border-amberforge-400 focus:outline-none w-48 sm:w-64" />
+          <input id="hub-search-input" oninput="renderHubItems()" type="text" placeholder="Search creations..." class="min-h-[40px] px-3.5 py-2 rounded-lg bg-slatevoxel-900 border border-slatevoxel-700 text-xs text-white focus:border-amberforge-400 focus:outline-none w-full sm:w-64" />
         </div>
       </div>
 
       <!-- Creations Grid -->
-      <div id="hub-items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <div id="hub-items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- VIEW 3: ACCOUNT DASHBOARD, 3D VOXEL SKIN UPLOADER           -->
+    <!-- VIEW 3: ACCOUNT DASHBOARD & PUBLISHED CREATIONS                     -->
     <!-- ===================================================================== -->
-    <section id="view-account" class="hidden space-y-8">
+    <section id="view-account" class="hidden space-y-6 sm:space-y-8">
 
       <!-- Logged-Out Authentication View -->
-      <div id="account-logged-out-view" class="max-w-md mx-auto voxel-panel rounded-3xl p-6 sm:p-8 space-y-6">
+      <div id="account-logged-out-view" class="max-w-md mx-auto voxel-panel rounded-2xl sm:rounded-3xl p-5 sm:p-8 space-y-6">
         <div class="text-center space-y-1.5">
-          <h1 id="account-auth-heading" class="font-display text-2xl font-extrabold text-white">Sign In to Your Account</h1>
-          <p class="text-xs text-slate-400">Manage your BlockSmith Studio ID, upload 64&times;64 voxel skins, and manage the creations you published.</p>
+          <h1 id="account-auth-heading" class="font-display text-2xl font-bold text-white">Sign In to Your Account</h1>
+          <p class="text-xs text-slate-400">Manage your BlockSmith Studio ID and manage the creations you published.</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slatevoxel-950 border border-slatevoxel-800">
-          <button type="button" id="acct-tab-login" onclick="setAccountAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-prismcyan-500 text-slate-950">Sign In</button>
-          <button type="button" id="acct-tab-register" onclick="setAccountAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Create Account</button>
+          <button type="button" id="acct-tab-login" onclick="setAccountAuthMode('login')" class="min-h-[38px] py-2 rounded-lg text-xs font-bold bg-emeraldforge-400 text-slate-950">Sign In</button>
+          <button type="button" id="acct-tab-register" onclick="setAccountAuthMode('register')" class="min-h-[38px] py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Create Account</button>
         </div>
 
         <!-- Resend Verification Box -->
         <div id="acct-resend-box" class="hidden rounded-xl bg-amberforge-500/10 border border-amberforge-500/40 p-4 space-y-3">
           <div class="text-xs font-bold text-amberforge-300" id="acct-resend-title">Email Verification Required</div>
           <p class="text-[11px] text-slate-300 leading-relaxed" id="acct-resend-desc">Check your inbox for the confirmation link, or send a fresh email below.</p>
-          <input id="acct-resend-email" type="email" placeholder="you@example.com" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-xs text-white" />
-          <button type="button" id="acct-resend-btn" onclick="handleResendConfirmation()" class="voxel-btn w-full py-2 rounded-lg bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
+          <input id="acct-resend-email" type="email" placeholder="you@example.com" class="w-full min-h-[40px] px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
+          <button type="button" id="acct-resend-btn" onclick="handleResendConfirmation()" class="voxel-btn min-h-[40px] w-full py-2 rounded-lg bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
             Resend Verification Email
           </button>
         </div>
@@ -350,32 +441,32 @@
         <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
           <div id="acct-username-group" class="hidden">
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Display Username</label>
-            <input id="acct-username" type="text" maxlength="24" placeholder="e.g. Gerold55" class="w-full px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white focus:border-prismcyan-400 focus:outline-none" />
+            <input id="acct-username" type="text" maxlength="24" placeholder="e.g. Gerold55" class="w-full min-h-[42px] px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white focus:border-emeraldforge-400 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Email Address</label>
-            <input id="acct-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white focus:border-prismcyan-400 focus:outline-none" />
+            <input id="acct-email" type="email" required placeholder="you@example.com" class="w-full min-h-[42px] px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white focus:border-emeraldforge-400 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Password</label>
-            <input id="acct-password" type="password" required minlength="6" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white focus:border-prismcyan-400 focus:outline-none" />
+            <input id="acct-password" type="password" required minlength="6" placeholder="Minimum 6 characters" class="w-full min-h-[42px] px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white focus:border-emeraldforge-400 focus:outline-none" />
           </div>
-          <button type="submit" id="acct-submit-btn" class="voxel-btn w-full py-3 rounded-xl bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-sm">
+          <button type="submit" id="acct-submit-btn" class="voxel-btn min-h-[44px] w-full py-3 rounded-xl bg-emeraldforge-400 hover:bg-emeraldforge-300 text-slate-950 font-extrabold text-sm">
             Sign In
           </button>
         </form>
       </div>
 
-      <!-- Logged-In Player & Creator Dashboard -->
-      <div id="account-logged-in-view" class="hidden space-y-8">
+      <!-- Logged-In Creator Dashboard -->
+      <div id="account-logged-in-view" class="hidden space-y-6 sm:space-y-8">
         <!-- Profile Identity & Settings Banner -->
-        <div class="voxel-panel rounded-3xl p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div class="lg:col-span-6 flex items-center gap-4">
-            <canvas id="account-avatar-canvas" width="64" height="64" class="w-16 h-16 rounded-2xl border-2 border-prismcyan-500/60 bg-slatevoxel-950 pixelated shrink-0"></canvas>
+        <div class="voxel-panel rounded-2xl sm:rounded-3xl p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-6 flex items-center gap-3.5 sm:gap-4">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-emeraldforge-500/60 bg-slatevoxel-950 flex items-center justify-center text-emeraldforge-400 font-display font-bold text-xl shrink-0" id="account-avatar-initials">BS</div>
             <div class="min-w-0 space-y-1">
-              <div class="flex items-center gap-2">
-                <h1 id="profile-username-display" class="font-display text-2xl font-extrabold text-white truncate">Player</h1>
-                <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono font-bold">ACTIVE ID</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 id="profile-username-display" class="font-display text-xl sm:text-2xl font-bold text-white truncate">Player</h1>
+                <span class="px-2 py-0.5 rounded bg-emeraldforge-500/15 border border-emeraldforge-500/40 text-emeraldforge-300 text-[10px] font-mono font-bold">ACTIVE ID</span>
               </div>
               <p id="profile-email-display" class="text-xs text-slate-400 truncate"></p>
               <p class="text-[11px] font-mono text-slate-500 truncate">UUID: <span id="profile-uid-display"></span> &bull; Joined <span id="profile-joined-display"></span></p>
@@ -385,93 +476,19 @@
           <form onsubmit="handleSaveProfileSettings(event)" class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
             <div>
               <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Username</label>
-              <input id="profile-edit-username" type="text" required maxlength="24" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-xs text-white" />
+              <input id="profile-edit-username" type="text" required maxlength="24" class="w-full min-h-[40px] px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
             </div>
-            <button type="submit" class="voxel-btn py-2 px-4 rounded-lg bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-xs">
+            <button type="submit" class="voxel-btn min-h-[40px] py-2 px-4 rounded-lg bg-emeraldforge-400 hover:bg-emeraldforge-300 text-slate-950 font-extrabold text-xs">
               Save Profile
             </button>
           </form>
         </div>
 
-        <!-- 3D / 2D Voxel Skin Uploader & Wardrobe -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Left: Interactive 3D / 2D Viewport -->
-          <div class="lg:col-span-5 voxel-panel rounded-3xl p-5 flex flex-col justify-between space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1 bg-slatevoxel-950 p-1 rounded-lg border border-slatevoxel-800 text-xs">
-                <button type="button" id="preview-mode-3d" onclick="setSkinPreviewMode('3d')" class="px-2.5 py-1 rounded bg-prismcyan-500 text-slate-950 font-bold">3D Turntable</button>
-                <button type="button" id="preview-mode-2d" onclick="setSkinPreviewMode('2d')" class="px-2.5 py-1 rounded text-slate-300 hover:text-white font-semibold">2D Paper-Doll</button>
-              </div>
-              <span id="skin-dimensions-badge" class="text-[11px] font-mono text-slate-400">64&times;64 PNG</span>
-            </div>
-
-            <div class="relative w-full h-80 rounded-2xl bg-slatevoxel-950 border border-slatevoxel-800 overflow-hidden flex items-center justify-center">
-              <div id="three-skin-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
-              <canvas id="skin-2d-canvas" class="hidden w-full h-full pixelated"></canvas>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <button type="button" id="btn-spin-toggle" onclick="toggleSkinSpin()" class="px-3 py-1.5 rounded-lg bg-slatevoxel-850 border border-slatevoxel-700 text-slate-200 font-semibold">Pause Spin</button>
-              <button type="button" id="btn-overlay-toggle" onclick="toggleSkinOverlay()" class="px-3 py-1.5 rounded-lg bg-slatevoxel-850 border border-slatevoxel-700 text-slate-200 font-semibold">2nd Layer: ON</button>
-              <button type="button" onclick="resetSkinAngle()" class="px-3 py-1.5 rounded-lg bg-slatevoxel-850 border border-slatevoxel-700 text-slate-200 font-semibold">Reset View</button>
-            </div>
-          </div>
-
-          <!-- Right: Upload Dropzone, Rig Settings & Locker -->
-          <div class="lg:col-span-7 voxel-panel rounded-3xl p-6 space-y-5">
-            <div class="flex items-center justify-between">
-              <h2 class="font-display text-xl font-bold text-white">Voxel Skin Uploader &amp; Wardrobe</h2>
-              <button type="button" onclick="downloadCurrentSkinPNG()" class="px-3 py-1.5 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-xs font-bold text-white">
-                Export PNG
-              </button>
-            </div>
-
-            <label id="skin-dropzone" class="block rounded-2xl border-2 border-dashed border-slatevoxel-700 hover:border-prismcyan-400 bg-slatevoxel-950/70 p-5 text-center cursor-pointer transition">
-              <input id="skin-file-input" type="file" accept="image/png" class="hidden" />
-              <p class="text-sm font-bold text-white">Drop a 64&times;64 or 64&times;32 PNG Skin Here, or Click to Browse</p>
-              <p class="text-xs text-slate-400 mt-1">Supports standard Minecraft/BlockSmith skin layouts with 2nd-layer hat, jacket, sleeves &amp; pants (Max 64 KB).</p>
-            </label>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Skin Title</label>
-                <input id="skin-name-input" type="text" maxlength="32" placeholder="e.g. Prism Explorer" class="w-full px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-xs text-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Arm Rig Geometry</label>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" id="arm-classic-btn" onclick="setArmModel('classic')" class="py-2.5 px-3 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs border border-prismcyan-400">Classic (4px)</button>
-                  <button type="button" id="arm-slim-btn" onclick="setArmModel('slim')" class="py-2.5 px-3 rounded-lg bg-slatevoxel-950 text-slate-300 font-semibold text-xs border border-slatevoxel-700">Slim (3px)</button>
-                </div>
-              </div>
-              <div>
-                <label class="flex items-center gap-2 py-2.5 px-3 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-xs font-semibold text-slate-200 cursor-pointer">
-                  <input id="cape-toggle-checkbox" type="checkbox" onchange="toggleCape(this.checked)" class="rounded accent-prismcyan-500" />
-                  <span>Equip Prism Cloak</span>
-                </label>
-              </div>
-            </div>
-
-            <button type="button" onclick="saveAndEquipSkin()" class="voxel-btn w-full py-3 rounded-xl bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-sm">
-              Upload &amp; Equip Skin to BlockSmith ID
-            </button>
-
-            <div class="space-y-2.5 pt-2 border-t border-slatevoxel-800">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-white">Saved Skin Locker</span>
-                <span id="saved-skins-count" class="font-mono text-slate-400">0 skins saved</span>
-              </div>
-              <div id="saved-skins-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1"></div>
-            </div>
-          </div>
-        </div>
-
-
         <!-- My Published Creations -->
         <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display text-xl font-bold text-white">My Published Creations</h2>
-            <button onclick="openPublishModal()" class="voxel-btn px-3.5 py-1.5 rounded-lg bg-amberforge-500 text-slate-950 font-extrabold text-xs">+ Publish New</button>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-lg sm:text-xl font-bold text-white">My Published Creations</h2>
+            <button onclick="openPublishModal()" class="voxel-btn min-h-[38px] px-3.5 py-1.5 rounded-lg bg-amberforge-500 text-slate-950 font-extrabold text-xs">+ Publish New</button>
           </div>
           <div id="user-creations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
@@ -480,52 +497,51 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-slatevoxel-800 bg-slatevoxel-950/90 py-6 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+  <footer class="border-t border-slatevoxel-800 bg-slatevoxel-950/90 py-6 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs text-slate-500">
       <span>BlockSmith Engine &amp; Fair Creation Hub &bull; LGPL-3.0 Core</span>
       <span class="font-mono">100% Creator Copyright &bull; Free &amp; Open</span>
     </div>
   </footer>
 
-
   <!-- Creation details + reviews -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this)closeCreationDetail()">
-    <div class="voxel-panel rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-      <div class="shrink-0 flex items-start justify-between gap-3 p-5 sm:p-6 pb-3 border-b border-slatevoxel-800">
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)closeCreationDetail()">
+    <div class="voxel-panel rounded-t-3xl sm:rounded-3xl max-w-3xl w-full max-h-[92dvh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="shrink-0 flex items-start justify-between gap-3 p-4 sm:p-6 pb-3 border-b border-slatevoxel-800">
         <div class="min-w-0">
-          <h3 id="detail-title" class="font-display text-2xl font-bold text-white break-words"></h3>
+          <h3 id="detail-title" class="font-display text-xl sm:text-2xl font-bold text-white break-words"></h3>
           <p id="detail-meta" class="text-xs text-slate-400 mt-1"></p>
         </div>
-        <button onclick="closeCreationDetail()" aria-label="Close" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+        <button onclick="closeCreationDetail()" aria-label="Close" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
-      <div class="min-h-0 overflow-y-auto p-5 sm:p-6 pt-4 space-y-5">
-      <div id="detail-gallery"></div>
-      <div id="detail-body" class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words"></div>
-      <div id="detail-actions" class="flex flex-wrap items-center gap-2"></div>
-      <div class="border-t border-slatevoxel-800 pt-4 space-y-4">
-        <div class="flex items-center justify-between gap-2"><h4 class="font-display text-lg font-bold text-white">Reviews</h4><span id="detail-rating" class="text-xs text-slate-300"></span></div>
-        <div id="detail-review-form"></div>
-        <div id="detail-reviews" class="space-y-3"></div>
-      </div>
+      <div class="min-h-0 overflow-y-auto p-4 sm:p-6 pt-4 space-y-5">
+        <div id="detail-gallery"></div>
+        <div id="detail-body" class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words"></div>
+        <div id="detail-actions" class="flex flex-wrap items-center gap-2"></div>
+        <div class="border-t border-slatevoxel-800 pt-4 space-y-4">
+          <div class="flex items-center justify-between gap-2"><h4 class="font-display text-lg font-bold text-white">Reviews</h4><span id="detail-rating" class="text-xs text-slate-300"></span></div>
+          <div id="detail-review-form"></div>
+          <div id="detail-reviews" class="space-y-3"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Edit Creation Modal -->
-  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="voxel-panel rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="shrink-0 flex items-center justify-between p-6 pb-3 border-b border-slatevoxel-800">
-        <h3 class="font-display text-xl font-bold text-white">Edit your creation</h3>
-        <button onclick="closeEditModal()" aria-label="Close" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)closeEditModal()">
+    <div class="voxel-panel rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="shrink-0 flex items-center justify-between p-4 sm:p-6 pb-3 border-b border-slatevoxel-800">
+        <h3 class="font-display text-lg sm:text-xl font-bold text-white">Edit your creation</h3>
+        <button onclick="closeEditModal()" aria-label="Close" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
-      <form onsubmit="handleEditCreation(event)" class="min-h-0 overflow-y-auto p-6 pt-4 space-y-3.5">
+      <form onsubmit="handleEditCreation(event)" class="min-h-0 overflow-y-auto p-4 sm:p-6 pt-4 space-y-3.5">
         <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Title</label>
-          <input id="edit-title" type="text" required maxlength="64" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
+          <input id="edit-title" type="text" required maxlength="64" class="w-full min-h-[42px] px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Status</label>
-          <select id="edit-status" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
+          <select id="edit-status" class="w-full min-h-[42px] px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
             <option value="complete">Complete - finished and ready to use</option>
             <option value="beta">Beta - works, still being tested</option>
             <option value="wip">Work in progress - expect bugs and changes</option>
@@ -533,46 +549,46 @@
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Description</label>
-          <textarea id="edit-desc" rows="5" maxlength="2000" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white"></textarea>
+          <textarea id="edit-desc" rows="4" maxlength="2000" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white"></textarea>
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Images (up to 6, PNG / JPG / WebP, 2 MB each)</label>
-          <div id="edit-images" class="grid grid-cols-3 gap-2 mb-2"></div>
+          <div id="edit-images" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2"></div>
           <input id="edit-add-images" type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="onEditImagesChosen(this)" class="block w-full text-xs text-slate-300" />
-          <p class="text-[11px] text-slate-500 mt-1">The first image is the cover. Click an image's "Remove" to take it out; use "Cover" to move it first.</p>
+          <p class="text-[11px] text-slate-500 mt-1">The first image is the cover. Tap "Remove" to take it out; use "Cover" to move it first.</p>
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">New version of the package (optional)</label>
           <input id="edit-package" type="file" accept=".bsmod,.zip,.png" onchange="onEditPackageChosen(this)" class="block w-full text-xs text-slate-300" />
           <div id="edit-check" class="mt-1.5 text-xs text-slate-400" aria-live="polite"></div>
         </div>
-        <div class="flex gap-2">
-          <button type="submit" id="edit-save-btn" class="voxel-btn flex-1 py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">Save changes</button>
-          <button type="button" onclick="deleteCreation()" class="voxel-btn px-4 py-3 rounded-xl border border-red-500/60 text-red-300 font-bold text-sm">Delete</button>
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button type="submit" id="edit-save-btn" class="voxel-btn min-h-[44px] flex-1 py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">Save changes</button>
+          <button type="button" onclick="deleteCreation()" class="voxel-btn min-h-[44px] px-4 py-3 rounded-xl border border-red-500/60 text-red-300 font-bold text-sm">Delete</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Publish Creation Modal -->
-  <div id="publish-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="voxel-panel rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 space-y-4">
+  <div id="publish-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)closePublishModal()">
+    <div class="voxel-panel rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-display text-xl font-bold text-white">Publish to Fair Creation Hub</h3>
-        <button onclick="closePublishModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+        <h3 class="font-display text-lg sm:text-xl font-bold text-white">Publish to Fair Creation Hub</h3>
+        <button onclick="closePublishModal()" aria-label="Close" class="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
       </div>
 
       <form onsubmit="handlePublishCreation(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Creation Title</label>
-          <input id="pub-title" type="text" required maxlength="64" placeholder="e.g. Prism Resonance Stations" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
+          <input id="pub-title" type="text" required maxlength="64" placeholder="e.g. Prism Resonance Stations" class="w-full min-h-[42px] px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Category</label>
-            <select id="pub-category" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
-              <option value="mods">Lua Mod</option>
+            <select id="pub-category" class="w-full min-h-[42px] px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
+              <option value="mods">Lua 5.4 Mod</option>
               <option value="worlds">Voxel World</option>
               <option value="skins">Skin Pack</option>
               <option value="textures">Texture Pack</option>
@@ -593,7 +609,7 @@
 
         <div>
           <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Status</label>
-          <select id="pub-status" class="w-full px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
+          <select id="pub-status" class="w-full min-h-[42px] px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">
             <option value="complete">Complete - finished and ready to use</option>
             <option value="beta">Beta - works, still being tested</option>
             <option value="wip">Work in progress - expect bugs and changes</option>
@@ -605,7 +621,7 @@
           <textarea id="pub-desc" rows="3" required maxlength="220" placeholder="Describe your BlockSmith mod, world, texture pack, or blueprint..." class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white focus:border-amberforge-400 focus:outline-none"></textarea>
         </div>
 
-        <button type="submit" id="pub-submit-btn" class="voxel-btn w-full py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">
+        <button type="submit" id="pub-submit-btn" class="voxel-btn min-h-[44px] w-full py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">
           Publish Creation
         </button>
       </form>
@@ -633,40 +649,15 @@
       profile: {
         id: null,
         username: '',
-        avatar_skin_url: null,
-        skin_arm_model: 'classic',
-        cloak_enabled: false,
-        created_at: null,
-        savedSkins: []
+        created_at: null
       },
       hub: {
         category: 'all',
         items: [],
         ratings: {},
         selectedItem: null
-      },
-      skinEditor: {
-        dataUrl: null,
-        width: 64,
-        height: 64,
-        armModel: 'classic',
-        hasCape: false,
-        showOverlay: true,
-        spinning: true,
-        previewMode: '3d',
-        yaw: 0.45,
-        pitch: 0.15
       }
     };
-
-    let threeScene = null;
-    let threeCamera = null;
-    let threeRenderer = null;
-    let playerGroup = null;
-    let capeMesh = null;
-    let overlayMeshes = [];
-    let isDraggingSkin = false;
-    let prevMousePos = { x: 0, y: 0 };
 
     // =========================================================================
     // TOAST & UI HELPERS
@@ -675,12 +666,12 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
       const colors = {
-        success: 'border-emerald-500/60 bg-slatevoxel-900 text-emerald-200',
+        success: 'border-emeraldforge-500/60 bg-slatevoxel-900 text-emeraldforge-300',
         amber: 'border-amberforge-500/60 bg-slatevoxel-900 text-amberforge-200',
         info: 'border-prismcyan-500/60 bg-slatevoxel-900 text-slate-100'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto rounded-xl border-2 px-4 py-3 text-xs font-semibold shadow-2xl transition-all duration-200 ${colors[tone] || colors.info}`;
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl transition-all duration-200 ${colors[tone] || colors.info}`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
@@ -698,16 +689,90 @@
       document.querySelectorAll('.main-tab-btn').forEach(btn => {
         const active = btn.dataset.maintab === tabName;
         btn.className = active
-          ? 'main-tab-btn voxel-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-prismcyan-500 text-slate-950'
-          : 'main-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-300 hover:text-white';
+          ? 'main-tab-btn voxel-btn min-h-[38px] px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-center whitespace-nowrap bg-emeraldforge-400 text-slate-950'
+          : 'main-tab-btn min-h-[38px] px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-semibold text-center whitespace-nowrap text-slate-300 hover:text-white';
       });
       if (tabName === 'account') {
         updateAccountUI();
-        setTimeout(resizeThreeSkinViewer, 50);
       } else if (tabName === 'hub') {
         renderHubItems();
+      } else if (tabName === 'engine') {
+        renderLandingHubPreview();
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+
+    function previewThumbHtml(item) {
+      const firstImg = (item.images || []).find(u => /^https:\/\//.test(u));
+      if (firstImg) {
+        return `<img src="${escapeHtml(firstImg)}" alt="${escapeHtml(item.title)} screenshot" loading="lazy" onerror="this.parentElement.innerHTML=fallbackThumbInner('${escapeHtml(item.category)}')" class="w-full h-28 object-cover" />`;
+      }
+      return fallbackThumbInner(item.category);
+    }
+
+    function fallbackThumbInner(category) {
+      return `<div class="w-full h-28 bg-slatevoxel-950/90 flex flex-col items-center justify-center gap-1.5 text-emeraldforge-400/75">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+          <polyline points="3 7 12 12 21 7"/>
+          <line x1="12" y1="12" x2="12" y2="22"/>
+        </svg>
+        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">${escapeHtml(category || 'creation')}</span>
+      </div>`;
+    }
+
+    function renderLandingHubPreview() {
+      const grid = document.getElementById('landing-hub-preview-grid');
+      if (!grid) return;
+      const items = appState.hub.items.slice(0, 4);
+      if (items.length > 0) {
+        grid.innerHTML = items.map(item => `
+          <div onclick="switchMainTab('hub');openCreationDetail('${item.id}')" class="voxel-panel rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer hover:border-emeraldforge-400/60 transition">
+            <div>
+              <div class="border-b border-slatevoxel-800 bg-slatevoxel-950">${previewThumbHtml(item)}</div>
+              <div class="p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded bg-slatevoxel-850 border border-slatevoxel-700 text-[10px] font-mono uppercase text-emeraldforge-300">${escapeHtml(item.category)}</span>
+                  <span class="text-[10px] font-mono font-bold text-emeraldforge-400">Free</span>
+                </div>
+                <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(item.title)}</div>
+                <p class="text-[11px] text-slate-400 line-clamp-2">${escapeHtml(item.description || '')}</p>
+              </div>
+            </div>
+            <div class="px-3.5 py-2.5 border-t border-slatevoxel-800 flex items-center justify-between text-[11px]">
+              <span class="text-slate-400 font-mono">${item.downloads || 0} dl</span>
+              <span class="text-emeraldforge-300 font-bold">Download &rarr;</span>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const fallbackCats = [
+        { cat: 'mods', title: 'Lua 5.4 Mods', desc: 'Server-authoritative gameplay & custom blocks' },
+        { cat: 'worlds', title: 'Voxel Worlds', desc: 'Custom terrain seeds & adventure maps' },
+        { cat: 'textures', title: 'Texture Packs', desc: '16x16 & custom voxel texture sets' },
+        { cat: 'blueprints', title: 'Blueprints', desc: 'Exportable structures & prefabs' }
+      ];
+      grid.innerHTML = fallbackCats.map(c => `
+        <button type="button" onclick="switchMainTab('hub');filterHubCategory('${c.cat}')" class="voxel-panel rounded-2xl overflow-hidden text-left flex flex-col justify-between hover:border-emeraldforge-400/60 transition">
+          <div>
+            <div class="border-b border-slatevoxel-800">${fallbackThumbInner(c.cat)}</div>
+            <div class="p-3.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-sm text-white">${c.title}</span>
+                <span class="text-[10px] font-mono font-bold text-emeraldforge-400">Free</span>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">${c.desc}</p>
+            </div>
+          </div>
+          <div class="px-3.5 py-2.5 border-t border-slatevoxel-800 flex items-center justify-between text-[11px]">
+            <span class="text-amberforge-300">★★★★★</span>
+            <span class="text-slate-300 font-semibold">Open Hub &rarr;</span>
+          </div>
+        </button>
+      `).join('');
+    }
 
     // =========================================================================
     // SUPABASE LIVE SYNC
@@ -737,7 +802,6 @@
             created_at: session.user.created_at
           };
           await fetchSupabaseUserProfile(session.user.id);
-          await fetchSupabaseUserSkins(session.user.id);
           updateAccountUI();
         }
       });
@@ -751,7 +815,6 @@
             created_at: session.user.created_at
           };
           await fetchSupabaseUserProfile(session.user.id);
-          await fetchSupabaseUserSkins(session.user.id);
         }
         await fetchSupabaseCreations();
       } catch (err) {
@@ -769,13 +832,7 @@
       if (data) {
         appState.profile.id = data.id;
         appState.profile.username = data.username || '';
-        appState.profile.avatar_skin_url = data.avatar_skin_url || null;
-        appState.profile.skin_arm_model = data.skin_arm_model || 'classic';
-        appState.profile.cloak_enabled = Boolean(data.cloak_enabled);
         appState.profile.created_at = data.created_at || null;
-        if (data.avatar_skin_url) {
-          loadSkinFromDataUrl(data.avatar_skin_url, data.skin_arm_model || 'classic', Boolean(data.cloak_enabled));
-        }
       } else if (appState.user) {
         await ensureUserProfileExists();
       }
@@ -805,24 +862,6 @@
       }
     }
 
-    async function fetchSupabaseUserSkins(userId) {
-      const { data } = await supabaseClient
-        .from('user_skins')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
-      if (Array.isArray(data)) {
-        appState.profile.savedSkins = data.map(row => ({
-          id: row.id,
-          name: row.name,
-          dataUrl: row.public_url,
-          armModel: row.arm_model || 'classic',
-          hasCape: appState.profile.cloak_enabled
-        }));
-      }
-    }
-
-    // an address people can click: new rows hold the whole public address, older ones only the path inside the "packages" bucket
     function publicPackageUrl(value) {
       if (!value) return '';
       if (/^https:\/\//.test(value)) return value;
@@ -834,7 +873,7 @@
         const { data } = await supabaseClient.from('creation_ratings').select('*');
         appState.hub.ratings = {};
         (data || []).forEach(r => { appState.hub.ratings[r.creation_id] = { avg: Number(r.avg_rating), count: r.reviews }; });
-      } catch (e) { /* reviews.sql not run yet: no stars, everything else works */ }
+      } catch (e) { /* reviews.sql not run yet */ }
     }
 
     async function fetchSupabaseCreations() {
@@ -861,6 +900,7 @@
           description: row.description || `A BlockSmith ${row.category} package (SHA-256 ${row.sha256_hash ? row.sha256_hash.slice(0, 12) : '?'}).`
         }));
       }
+      renderLandingHubPreview();
     }
 
     window.setAccountAuthMode = function (mode) {
@@ -878,13 +918,13 @@
 
       if (tabLogin) {
         tabLogin.className = !isReg
-          ? 'py-2 rounded-lg text-xs font-bold bg-prismcyan-500 text-slate-950'
-          : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+          ? 'min-h-[38px] py-2 rounded-lg text-xs font-bold bg-emeraldforge-400 text-slate-950'
+          : 'min-h-[38px] py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
       }
       if (tabReg) {
         tabReg.className = isReg
-          ? 'py-2 rounded-lg text-xs font-bold bg-prismcyan-500 text-slate-950'
-          : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+          ? 'min-h-[38px] py-2 rounded-lg text-xs font-bold bg-emeraldforge-400 text-slate-950'
+          : 'min-h-[38px] py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
       }
     };
 
@@ -992,7 +1032,6 @@
           }
           appState.user = { id: data.user.id, email: data.user.email, created_at: data.user.created_at };
           await fetchSupabaseUserProfile(data.user.id);
-          await fetchSupabaseUserSkins(data.user.id);
           showToast(`Signed in as ${appState.profile.username || email}.`, 'success');
         }
 
@@ -1017,9 +1056,7 @@
       try {
         const { error } = await supabaseClient
           .from('profiles')
-          .update({
-            username: newUsername
-          })
+          .update({ username: newUsername })
           .eq('id', appState.user.id);
         if (error) throw error;
 
@@ -1046,7 +1083,7 @@
       if (!appState.user) {
         if (pillArea) {
           pillArea.innerHTML = `
-            <button onclick="switchMainTab('account')" class="voxel-btn px-3.5 py-1.5 rounded-lg bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 font-extrabold text-xs">
+            <button onclick="switchMainTab('account')" class="voxel-btn min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emeraldforge-400 hover:bg-emeraldforge-300 text-slate-950 font-extrabold text-xs">
               Sign In
             </button>
           `;
@@ -1059,11 +1096,11 @@
       const displayName = appState.profile.username || appState.user.email.split('@')[0];
       if (pillArea) {
         pillArea.innerHTML = `
-          <button onclick="switchMainTab('account')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slatevoxel-850 hover:bg-slatevoxel-800 border border-slatevoxel-700 text-xs font-bold text-white">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span class="max-w-[110px] truncate">${escapeHtml(displayName)}</span>
+          <button onclick="switchMainTab('account')" class="min-h-[38px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slatevoxel-850 hover:bg-slatevoxel-800 border border-slatevoxel-700 text-xs font-bold text-white">
+            <span class="w-2 h-2 rounded-full bg-emeraldforge-400 shrink-0"></span>
+            <span class="max-w-[85px] sm:max-w-[110px] truncate">${escapeHtml(displayName)}</span>
           </button>
-          <button type="button" onclick="handleLogout()" class="px-2.5 py-1.5 rounded-lg bg-slatevoxel-900 hover:bg-rose-500/20 border border-slatevoxel-700 hover:border-rose-500/50 text-xs font-bold text-slate-300 hover:text-rose-200 transition">
+          <button type="button" onclick="handleLogout()" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-slatevoxel-900 hover:bg-rose-500/20 border border-slatevoxel-700 hover:border-rose-500/50 text-xs font-bold text-slate-300 hover:text-rose-200 transition">
             Sign Out
           </button>
         `;
@@ -1072,12 +1109,14 @@
       if (loggedOutView) loggedOutView.classList.add('hidden');
       if (loggedInView) loggedInView.classList.remove('hidden');
 
+      const initialsEl = document.getElementById('account-avatar-initials');
       const nameEl = document.getElementById('profile-username-display');
       const emailEl = document.getElementById('profile-email-display');
       const uidEl = document.getElementById('profile-uid-display');
       const joinedEl = document.getElementById('profile-joined-display');
       const editUserEl = document.getElementById('profile-edit-username');
 
+      if (initialsEl) initialsEl.textContent = displayName.slice(0, 2).toUpperCase();
       if (nameEl) nameEl.textContent = displayName;
       if (emailEl) emailEl.textContent = appState.user.email || '';
       if (uidEl) uidEl.textContent = appState.user.id || '';
@@ -1087,794 +1126,7 @@
       }
       if (editUserEl) editUserEl.value = displayName;
 
-      renderAccountAvatar();
-      renderSavedSkinsGrid();
       renderUserPublishedCreations();
-    }
-
-    function renderAccountAvatar() {
-      const canvas = document.getElementById('account-avatar-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, 64, 64);
-
-      if (!appState.skinEditor.dataUrl) {
-        ctx.fillStyle = '#1e2738';
-        ctx.fillRect(0, 0, 64, 64);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(16, 22, 10, 10);
-        ctx.fillRect(38, 22, 10, 10);
-        ctx.fillRect(22, 42, 20, 6);
-        return;
-      }
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        ctx.clearRect(0, 0, 64, 64);
-        ctx.drawImage(img, 8, 8, 8, 8, 0, 0, 64, 64);
-        if (img.height === 64) {
-          ctx.drawImage(img, 40, 8, 8, 8, 0, 0, 64, 64);
-        }
-      };
-      img.src = appState.skinEditor.dataUrl;
-    }
-
-    // =========================================================================
-    // THREE.JS WEBGL 3D & 2D VOXEL SKIN ENGINE
-    // =========================================================================
-    function createDefaultBlankSkinDataUrl() {
-      const c = document.createElement('canvas');
-      c.width = 64;
-      c.height = 64;
-      const ctx = c.getContext('2d');
-      // Head
-      ctx.fillStyle = '#d9a077';
-      ctx.fillRect(8, 0, 16, 8);
-      ctx.fillRect(0, 8, 32, 8);
-      ctx.fillStyle = '#3b281c';
-      ctx.fillRect(8, 0, 16, 2);
-      ctx.fillRect(8, 8, 8, 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(9, 11, 2, 1);
-      ctx.fillRect(13, 11, 2, 1);
-      ctx.fillStyle = '#2563eb';
-      ctx.fillRect(10, 11, 1, 1);
-      ctx.fillRect(13, 11, 1, 1);
-      // Torso
-      ctx.fillStyle = '#0ea5e9';
-      ctx.fillRect(20, 16, 16, 4);
-      ctx.fillRect(16, 20, 24, 12);
-      // Right Arm
-      ctx.fillStyle = '#d9a077';
-      ctx.fillRect(44, 16, 8, 4);
-      ctx.fillRect(40, 20, 16, 12);
-      ctx.fillStyle = '#0284c7';
-      ctx.fillRect(40, 20, 16, 4);
-      // Left Arm
-      ctx.fillStyle = '#d9a077';
-      ctx.fillRect(36, 48, 8, 4);
-      ctx.fillRect(32, 52, 16, 12);
-      ctx.fillStyle = '#0284c7';
-      ctx.fillRect(32, 52, 16, 4);
-      // Right Leg
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(4, 16, 8, 4);
-      ctx.fillRect(0, 20, 16, 12);
-      // Left Leg
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(20, 48, 8, 4);
-      ctx.fillRect(16, 52, 16, 12);
-      return c.toDataURL('image/png');
-    }
-
-    function initThreeSkinViewer() {
-      const container = document.getElementById('three-skin-container');
-      if (!container || !window.THREE) return;
-
-      const w = container.clientWidth || 360;
-      const h = container.clientHeight || 320;
-
-      threeScene = new THREE.Scene();
-      threeCamera = new THREE.PerspectiveCamera(36, w / h, 0.1, 1000);
-      threeCamera.position.set(0, 2, 54);
-      threeCamera.lookAt(0, 0, 0);
-
-      threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      threeRenderer.setSize(w, h);
-      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      container.innerHTML = '';
-      container.appendChild(threeRenderer.domElement);
-
-      const ambient = new THREE.AmbientLight(0xffffff, 0.88);
-      threeScene.add(ambient);
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.35);
-      dirLight.position.set(20, 40, 35);
-      threeScene.add(dirLight);
-
-      playerGroup = new THREE.Group();
-      threeScene.add(playerGroup);
-
-      setupInteractiveCanvasEvents(threeRenderer.domElement);
-      loadSkinFromDataUrl(createDefaultBlankSkinDataUrl(), 'classic', false);
-      animateThreeSkin();
-    }
-
-    function resizeThreeSkinViewer() {
-      const container = document.getElementById('three-skin-container');
-      if (!container || !threeRenderer || !threeCamera) return;
-      const w = container.clientWidth || 360;
-      const h = container.clientHeight || 320;
-      threeCamera.aspect = w / h;
-      threeCamera.updateProjectionMatrix();
-      threeRenderer.setSize(w, h);
-    }
-
-
-    function createVoxelBoxMesh(w, h, d, uvRects, material, texW, texH, mirrorX = false) {
-      const geom = new THREE.BoxGeometry(w, h, d);
-      const uvAttr = geom.attributes.uv;
-      const faceKeys = ['posX', 'negX', 'top', 'bottom', 'front', 'back'];
-
-      for (let f = 0; f < 6; f++) {
-        const key = faceKeys[f];
-        const rect = uvRects[key];
-        if (!rect) continue;
-        const [u0, v0, uw, uh] = rect;
-        const eps = 0.0015;
-        let left = (u0 / texW) + eps;
-        let right = ((u0 + uw) / texW) - eps;
-        if (mirrorX) {
-          const tmp = left;
-          left = right;
-          right = tmp;
-        }
-        const top = 1 - (v0 / texH) - eps;
-        const bottom = 1 - ((v0 + uh) / texH) + eps;
-
-        const idx = f * 4;
-        if (key === 'bottom') {
-          uvAttr.setXY(idx + 0, left, bottom);
-          uvAttr.setXY(idx + 1, right, bottom);
-          uvAttr.setXY(idx + 2, left, top);
-          uvAttr.setXY(idx + 3, right, top);
-        } else {
-          uvAttr.setXY(idx + 0, left, top);
-          uvAttr.setXY(idx + 1, right, top);
-          uvAttr.setXY(idx + 2, left, bottom);
-          uvAttr.setXY(idx + 3, right, bottom);
-        }
-      }
-      uvAttr.needsUpdate = true;
-      return new THREE.Mesh(geom, material);
-    }
-
-    function createBedrockBox(sizeArr, uvArr, inflate, material, mirror) {
-      const [sx, sy, sz] = sizeArr;
-      const [u, v] = uvArr;
-      const inf = (inflate || 0) * 2;
-      const w = sx + inf;
-      const h = sy + inf;
-      const d = sz + inf;
-      // Standard Bedrock box UV net:
-      // Top: [u + sz, v, sx, sz], Bottom: [u + sz + sx, v, sx, sz]
-      // Right (-X): [u, v + sz, sz, sy], Front (+Z): [u + sz, v + sz, sx, sy]
-      // Left (+X): [u + sz + sx, v + sz, sz, sy], Back (-Z): [u + 2*sz + sx, v + sz, sx, sy]
-      const rects = {
-        negX: [u, v + sz, sz, sy],
-        front: [u + sz, v + sz, sx, sy],
-        posX: [u + sz + sx, v + sz, sz, sy],
-        back: [u + 2 * sz + sx, v + sz, sx, sy],
-        top: [u + sz, v, sx, sz],
-        bottom: [u + sz + sx, v, sx, sz]
-      };
-      return createVoxelBoxMesh(w, h, d, rects, material, 64, 64, Boolean(mirror));
-    }
-
-    function isPlayerModelJsonLayout(img) {
-      // Sample pixel at (26, 4) where the blink strip sits in player.png
-      const c = document.createElement('canvas');
-      c.width = img.width;
-      c.height = img.height;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      const p = ctx.getImageData(26, 4, 1, 1).data;
-      return img.width === 64 && img.height === 64 && p[3] > 20;
-    }
-
-    function buildPlayerRigFromImage(img) {
-      if (!playerGroup) return;
-      while (playerGroup.children.length > 0) {
-        playerGroup.remove(playerGroup.children[0]);
-      }
-      overlayMeshes = [];
-
-      const normCanvas = document.createElement('canvas');
-      normCanvas.width = 64;
-      normCanvas.height = 64;
-      const nctx = normCanvas.getContext('2d');
-      nctx.imageSmoothingEnabled = false;
-      nctx.drawImage(img, 0, 0);
-
-      const usePlayerModelRig = isPlayerModelJsonLayout(img);
-      if (!usePlayerModelRig && img.height === 32) {
-        nctx.drawImage(img, 0, 16, 16, 16, 16, 48, 16, 16);
-        nctx.drawImage(img, 40, 16, 16, 16, 32, 48, 16, 16);
-      }
-
-      const tex = new THREE.CanvasTexture(normCanvas);
-      tex.magFilter = THREE.NearestFilter;
-      tex.minFilter = THREE.NearestFilter;
-      tex.generateMipmaps = false;
-
-      const baseMat = new THREE.MeshLambertMaterial({
-        map: tex,
-        transparent: false,
-        alphaTest: 0
-      });
-
-      const overlayMat = new THREE.MeshLambertMaterial({
-        map: tex,
-        transparent: true,
-        alphaTest: 0.1,
-        side: THREE.FrontSide
-      });
-
-      if (usePlayerModelRig) {
-        // Matches player_model.json bone pivots & cubes (centered around y = 0 for turntable)
-        const yOff = -16;
-        const lowerBody = createBedrockBox([8, 6, 4], [0, 26], 0, baseMat, false);
-        lowerBody.position.set(0, 15 + yOff, 0);
-        playerGroup.add(lowerBody);
-
-        const upperBody = createBedrockBox([8, 6, 4], [0, 16], 0.1, baseMat, false);
-        upperBody.position.set(0, 21 + yOff, 0);
-        playerGroup.add(upperBody);
-
-        const upperArmRight = createBedrockBox([3, 6, 4], [36, 16], 0, baseMat, false);
-        upperArmRight.position.set(-5.5, 21 + yOff, 0);
-        playerGroup.add(upperArmRight);
-
-        const lowerArmRight = createBedrockBox([3, 6, 4], [36, 26], 0.025, baseMat, false);
-        lowerArmRight.position.set(-5.5, 15 + yOff, 0);
-        playerGroup.add(lowerArmRight);
-
-        const upperArmLeft = createBedrockBox([3, 6, 4], [50, 16], 0, baseMat, true);
-        upperArmLeft.position.set(5.5, 21 + yOff, 0);
-        playerGroup.add(upperArmLeft);
-
-        const lowerArmLeft = createBedrockBox([3, 6, 4], [50, 26], 0.025, baseMat, true);
-        lowerArmLeft.position.set(5.5, 15 + yOff, 0);
-        playerGroup.add(lowerArmLeft);
-
-        const head = createBedrockBox([8, 8, 8], [0, 0], 0, baseMat, false);
-        head.position.set(0, 28 + yOff, 0);
-        playerGroup.add(head);
-
-        const hat = createBedrockBox([8, 8, 8], [32, 0], 0.2, overlayMat, false);
-        hat.position.set(0, 28 + yOff, 0);
-        playerGroup.add(hat);
-        overlayMeshes.push(hat);
-
-        const blinkGeom = new THREE.PlaneGeometry(8, 3);
-        const blinkUv = blinkGeom.attributes.uv;
-        blinkUv.setXY(0, 24 / 64, 1 - 3 / 64);
-        blinkUv.setXY(1, 32 / 64, 1 - 3 / 64);
-        blinkUv.setXY(2, 24 / 64, 1 - 6 / 64);
-        blinkUv.setXY(3, 32 / 64, 1 - 6 / 64);
-        const blinkMesh = new THREE.Mesh(blinkGeom, overlayMat);
-        blinkMesh.position.set(0, 27.5 + yOff, 4.22);
-        playerGroup.add(blinkMesh);
-        overlayMeshes.push(blinkMesh);
-
-        const upperRightLeg = createBedrockBox([4, 6, 4], [0, 36], 0.025, baseMat, false);
-        upperRightLeg.position.set(-2, 9 + yOff, 0);
-        playerGroup.add(upperRightLeg);
-
-        const lowerRightLeg = createBedrockBox([4, 6, 4], [0, 46], 0.05, baseMat, false);
-        lowerRightLeg.position.set(-2, 3 + yOff, 0);
-        playerGroup.add(lowerRightLeg);
-
-        const upperLeftLeg = createBedrockBox([4, 6, 4], [16, 36], 0.025, baseMat, true);
-        upperLeftLeg.position.set(2, 9 + yOff, 0);
-        playerGroup.add(upperLeftLeg);
-
-        const lowerLeftLeg = createBedrockBox([4, 6, 4], [16, 46], 0.05, baseMat, true);
-        lowerLeftLeg.position.set(2, 3 + yOff, 0);
-        playerGroup.add(lowerLeftLeg);
-      } else {
-        const armW = appState.skinEditor.armModel === 'slim' ? 3 : 4;
-
-        const head = createVoxelBoxMesh(8, 8, 8, {
-          negX: [0, 8, 8, 8],
-          front: [8, 8, 8, 8],
-          posX: [16, 8, 8, 8],
-          back: [24, 8, 8, 8],
-          top: [8, 0, 8, 8],
-          bottom: [16, 0, 8, 8]
-        }, baseMat, 64, 64);
-        head.position.set(0, 10, 0);
-        playerGroup.add(head);
-
-        const hat = createVoxelBoxMesh(8.6, 8.6, 8.6, {
-          negX: [32, 8, 8, 8],
-          front: [40, 8, 8, 8],
-          posX: [48, 8, 8, 8],
-          back: [56, 8, 8, 8],
-          top: [40, 0, 8, 8],
-          bottom: [48, 0, 8, 8]
-        }, overlayMat, 64, 64);
-        hat.position.set(0, 10, 0);
-        playerGroup.add(hat);
-        overlayMeshes.push(hat);
-
-        const torso = createVoxelBoxMesh(8, 12, 4, {
-          negX: [16, 20, 4, 12],
-          front: [20, 20, 8, 12],
-          posX: [28, 20, 4, 12],
-          back: [32, 20, 8, 12],
-          top: [20, 16, 8, 4],
-          bottom: [28, 16, 8, 4]
-        }, baseMat, 64, 64);
-        torso.position.set(0, 0, 0);
-        playerGroup.add(torso);
-
-        const jacket = createVoxelBoxMesh(8.26, 12.26, 4.26, {
-          negX: [16, 36, 4, 12],
-          front: [20, 36, 8, 12],
-          posX: [28, 36, 4, 12],
-          back: [32, 36, 8, 12],
-          top: [20, 32, 8, 4],
-          bottom: [28, 32, 8, 4]
-        }, overlayMat, 64, 64);
-        jacket.position.set(0, 0, 0);
-        playerGroup.add(jacket);
-        overlayMeshes.push(jacket);
-
-        const rArmX = -(4 + armW / 2);
-        const rArm = createVoxelBoxMesh(armW, 12, 4, {
-          negX: [40, 20, 4, 12],
-          front: [44, 20, armW, 12],
-          posX: [44 + armW, 20, 4, 12],
-          back: [48 + armW, 20, armW, 12],
-          top: [44, 16, armW, 4],
-          bottom: [44 + armW, 16, armW, 4]
-        }, baseMat, 64, 64);
-        rArm.position.set(rArmX, 0, 0);
-        playerGroup.add(rArm);
-
-        const rSleeve = createVoxelBoxMesh(armW + 0.26, 12.26, 4.26, {
-          negX: [40, 36, 4, 12],
-          front: [44, 36, armW, 12],
-          posX: [44 + armW, 36, 4, 12],
-          back: [48 + armW, 36, armW, 12],
-          top: [44, 32, armW, 4],
-          bottom: [44 + armW, 32, armW, 4]
-        }, overlayMat, 64, 64);
-        rSleeve.position.set(rArmX, 0, 0);
-        playerGroup.add(rSleeve);
-        overlayMeshes.push(rSleeve);
-
-        const lArmX = 4 + armW / 2;
-        const lArm = createVoxelBoxMesh(armW, 12, 4, {
-          negX: [32, 52, 4, 12],
-          front: [36, 52, armW, 12],
-          posX: [36 + armW, 52, 4, 12],
-          back: [40 + armW, 52, armW, 12],
-          top: [36, 48, armW, 4],
-          bottom: [36 + armW, 48, armW, 4]
-        }, baseMat, 64, 64);
-        lArm.position.set(lArmX, 0, 0);
-        playerGroup.add(lArm);
-
-        const lSleeve = createVoxelBoxMesh(armW + 0.26, 12.26, 4.26, {
-          negX: [48, 52, 4, 12],
-          front: [52, 52, armW, 12],
-          posX: [52 + armW, 52, 4, 12],
-          back: [56 + armW, 52, armW, 12],
-          top: [52, 48, armW, 4],
-          bottom: [52 + armW, 48, armW, 4]
-        }, overlayMat, 64, 64);
-        lSleeve.position.set(lArmX, 0, 0);
-        playerGroup.add(lSleeve);
-        overlayMeshes.push(lSleeve);
-
-        const rLeg = createVoxelBoxMesh(4, 12, 4, {
-          negX: [0, 20, 4, 12],
-          front: [4, 20, 4, 12],
-          posX: [8, 20, 4, 12],
-          back: [12, 20, 4, 12],
-          top: [4, 16, 4, 4],
-          bottom: [8, 16, 4, 4]
-        }, baseMat, 64, 64);
-        rLeg.position.set(-2, -12, 0);
-        playerGroup.add(rLeg);
-
-        const rPants = createVoxelBoxMesh(4.26, 12.26, 4.26, {
-          negX: [0, 36, 4, 12],
-          front: [4, 36, 4, 12],
-          posX: [8, 36, 4, 12],
-          back: [12, 36, 4, 12],
-          top: [4, 32, 4, 4],
-          bottom: [8, 32, 4, 4]
-        }, overlayMat, 64, 64);
-        rPants.position.set(-2, -12, 0);
-        playerGroup.add(rPants);
-        overlayMeshes.push(rPants);
-
-        const lLeg = createVoxelBoxMesh(4, 12, 4, {
-          negX: [16, 52, 4, 12],
-          front: [20, 52, 4, 12],
-          posX: [24, 52, 4, 12],
-          back: [28, 52, 4, 12],
-          top: [20, 48, 4, 4],
-          bottom: [24, 48, 4, 4]
-        }, baseMat, 64, 64);
-        lLeg.position.set(2, -12, 0);
-        playerGroup.add(lLeg);
-
-        const lPants = createVoxelBoxMesh(4.26, 12.26, 4.26, {
-          negX: [0, 52, 4, 12],
-          front: [4, 52, 4, 12],
-          posX: [8, 52, 4, 12],
-          back: [12, 52, 4, 12],
-          top: [4, 48, 4, 4],
-          bottom: [8, 48, 4, 4]
-        }, overlayMat, 64, 64);
-        lPants.position.set(2, -12, 0);
-        playerGroup.add(lPants);
-        overlayMeshes.push(lPants);
-      }
-
-      const capeGeom = new THREE.BoxGeometry(10, 16, 1);
-      const capeMat = new THREE.MeshLambertMaterial({ color: 0x0ea5e9 });
-      capeMesh = new THREE.Mesh(capeGeom, capeMat);
-      capeMesh.position.set(0, -2, -2.8);
-      capeMesh.rotation.x = 0.14;
-      capeMesh.visible = appState.skinEditor.hasCape;
-      playerGroup.add(capeMesh);
-
-      overlayMeshes.forEach(m => { m.visible = appState.skinEditor.showOverlay; });
-    }
-
-    function animateThreeSkin() {
-      requestAnimationFrame(animateThreeSkin);
-      if (playerGroup) {
-        if (appState.skinEditor.spinning && !isDraggingSkin) {
-          appState.skinEditor.yaw += 0.01;
-        }
-        playerGroup.rotation.y = appState.skinEditor.yaw;
-        playerGroup.rotation.x = appState.skinEditor.pitch;
-      }
-      if (threeRenderer && threeScene && threeCamera) {
-        threeRenderer.render(threeScene, threeCamera);
-      }
-    }
-
-    function setupInteractiveCanvasEvents(domEl) {
-      if (!domEl) return;
-      domEl.addEventListener('mousedown', e => {
-        isDraggingSkin = true;
-        prevMousePos = { x: e.clientX, y: e.clientY };
-      });
-      window.addEventListener('mouseup', () => { isDraggingSkin = false; });
-      window.addEventListener('mousemove', e => {
-        if (!isDraggingSkin) return;
-        const dx = e.clientX - prevMousePos.x;
-        const dy = e.clientY - prevMousePos.y;
-        appState.skinEditor.yaw += dx * 0.012;
-        appState.skinEditor.pitch = Math.max(-0.8, Math.min(0.8, appState.skinEditor.pitch + dy * 0.01));
-        prevMousePos = { x: e.clientX, y: e.clientY };
-      });
-    }
-
-    function loadSkinFromDataUrl(dataUrl, armModel = 'classic', hasCape = false) {
-      appState.skinEditor.dataUrl = dataUrl;
-      appState.skinEditor.armModel = armModel;
-      appState.skinEditor.hasCape = hasCape;
-
-      const capeBox = document.getElementById('cape-toggle-checkbox');
-      if (capeBox) capeBox.checked = hasCape;
-      updateArmButtonsUI(armModel);
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        appState.skinEditor.width = img.width;
-        appState.skinEditor.height = img.height;
-        const badge = document.getElementById('skin-dimensions-badge');
-        if (badge) badge.textContent = `${img.width}×${img.height} PNG`;
-        buildPlayerRigFromImage(img);
-        render2DPaperDoll(img);
-      };
-      img.src = dataUrl;
-    }
-
-    function render2DPaperDoll(img) {
-      const c = document.getElementById('skin-2d-canvas');
-      if (!c) return;
-      c.width = 128;
-      c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, 128, 128);
-
-      if (isPlayerModelJsonLayout(img)) {
-        // Front 2D composite using player_model.json UVs
-        ctx.drawImage(img, 8, 8, 8, 8, 24, 8, 24, 24);
-        ctx.drawImage(img, 40, 8, 8, 8, 24, 8, 24, 24);
-        ctx.drawImage(img, 4, 20, 8, 6, 24, 32, 24, 18);
-        ctx.drawImage(img, 4, 30, 8, 6, 24, 50, 24, 18);
-        ctx.drawImage(img, 39, 20, 3, 6, 15, 32, 9, 18);
-        ctx.drawImage(img, 39, 30, 3, 6, 15, 50, 9, 18);
-        ctx.drawImage(img, 54, 20, 3, 6, 48, 32, 9, 18);
-        ctx.drawImage(img, 54, 30, 3, 6, 48, 50, 9, 18);
-        ctx.drawImage(img, 4, 40, 4, 6, 24, 68, 12, 18);
-        ctx.drawImage(img, 4, 50, 4, 6, 24, 86, 12, 18);
-        ctx.drawImage(img, 20, 40, 4, 6, 36, 68, 12, 18);
-        ctx.drawImage(img, 20, 50, 4, 6, 36, 86, 12, 18);
-
-        // Back 2D composite
-        ctx.drawImage(img, 24, 8, 8, 8, 80, 8, 24, 24);
-        ctx.drawImage(img, 56, 8, 8, 8, 80, 8, 24, 24);
-        ctx.drawImage(img, 16, 20, 8, 6, 80, 32, 24, 18);
-        ctx.drawImage(img, 16, 30, 8, 6, 80, 50, 24, 18);
-        return;
-      }
-
-      ctx.drawImage(img, 8, 8, 8, 8, 24, 12, 24, 24);
-      ctx.drawImage(img, 20, 20, 8, 12, 24, 36, 24, 36);
-      ctx.drawImage(img, 44, 20, 4, 12, 12, 36, 12, 36);
-      ctx.drawImage(img, 36, 52, 4, 12, 48, 36, 12, 36);
-      ctx.drawImage(img, 4, 20, 4, 12, 24, 72, 12, 36);
-      ctx.drawImage(img, 20, 52, 4, 12, 36, 72, 12, 36);
-      ctx.drawImage(img, 24, 8, 8, 8, 80, 12, 24, 24);
-      ctx.drawImage(img, 32, 20, 8, 12, 80, 36, 24, 36);
-      ctx.drawImage(img, 52, 20, 4, 12, 104, 36, 12, 36);
-      ctx.drawImage(img, 44, 52, 4, 12, 68, 36, 12, 36);
-      ctx.drawImage(img, 12, 20, 4, 12, 80, 72, 12, 36);
-      ctx.drawImage(img, 28, 52, 4, 12, 92, 72, 12, 36);
-    }
-
-    function updateArmButtonsUI(model) {
-      const cBtn = document.getElementById('arm-classic-btn');
-      const sBtn = document.getElementById('arm-slim-btn');
-      if (cBtn) {
-        cBtn.className = model === 'classic'
-          ? 'py-2.5 px-3 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs border border-prismcyan-400'
-          : 'py-2.5 px-3 rounded-lg bg-slatevoxel-950 text-slate-300 font-semibold text-xs border border-slatevoxel-700';
-      }
-      if (sBtn) {
-        sBtn.className = model === 'slim'
-          ? 'py-2.5 px-3 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs border border-prismcyan-400'
-          : 'py-2.5 px-3 rounded-lg bg-slatevoxel-950 text-slate-300 font-semibold text-xs border border-slatevoxel-700';
-      }
-    }
-
-    window.setArmModel = function (model) {
-      appState.skinEditor.armModel = model;
-      updateArmButtonsUI(model);
-      if (appState.skinEditor.dataUrl) {
-        loadSkinFromDataUrl(appState.skinEditor.dataUrl, model, appState.skinEditor.hasCape);
-      }
-    };
-
-    window.toggleCape = function (enabled) {
-      appState.skinEditor.hasCape = Boolean(enabled);
-      if (capeMesh) capeMesh.visible = appState.skinEditor.hasCape;
-    };
-
-    window.toggleSkinSpin = function () {
-      appState.skinEditor.spinning = !appState.skinEditor.spinning;
-      const btn = document.getElementById('btn-spin-toggle');
-      if (btn) btn.textContent = appState.skinEditor.spinning ? 'Pause Spin' : 'Resume Spin';
-    };
-
-    window.toggleSkinOverlay = function () {
-      appState.skinEditor.showOverlay = !appState.skinEditor.showOverlay;
-      overlayMeshes.forEach(m => { m.visible = appState.skinEditor.showOverlay; });
-      const btn = document.getElementById('btn-overlay-toggle');
-      if (btn) btn.textContent = `2nd Layer: ${appState.skinEditor.showOverlay ? 'ON' : 'OFF'}`;
-    };
-
-    window.resetSkinAngle = function () {
-      appState.skinEditor.yaw = 0.45;
-      appState.skinEditor.pitch = 0.15;
-    };
-
-    window.setSkinPreviewMode = function (mode) {
-      appState.skinEditor.previewMode = mode;
-      const c3d = document.getElementById('three-skin-container');
-      const c2d = document.getElementById('skin-2d-canvas');
-      const b3d = document.getElementById('preview-mode-3d');
-      const b2d = document.getElementById('preview-mode-2d');
-
-      if (c3d) c3d.classList.toggle('hidden', mode !== '3d');
-      if (c2d) c2d.classList.toggle('hidden', mode !== '2d');
-      if (b3d) {
-        b3d.className = mode === '3d'
-          ? 'px-2.5 py-1 rounded bg-prismcyan-500 text-slate-950 font-bold'
-          : 'px-2.5 py-1 rounded text-slate-300 hover:text-white font-semibold';
-      }
-      if (b2d) {
-        b2d.className = mode === '2d'
-          ? 'px-2.5 py-1 rounded bg-prismcyan-500 text-slate-950 font-bold'
-          : 'px-2.5 py-1 rounded text-slate-300 hover:text-white font-semibold';
-      }
-      if (mode === '3d') resizeThreeSkinViewer();
-    };
-
-    function setupSkinFileUploader() {
-      const input = document.getElementById('skin-file-input');
-      const dropzone = document.getElementById('skin-dropzone');
-      if (!input) return;
-
-      const handleFile = file => {
-        if (!file || file.type !== 'image/png') {
-          showToast('Please select a valid PNG skin file.', 'amber');
-          return;
-        }
-        if (file.size > 65536) {
-          showToast('Skin PNG must be 64 KB or smaller.', 'amber');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            if (img.width !== 64 || (img.height !== 64 && img.height !== 32)) {
-              showToast(`Invalid skin dimensions (${img.width}×${img.height}). Must be 64×64 or 64×32 PNG.`, 'amber');
-              return;
-            }
-            const nameInput = document.getElementById('skin-name-input');
-            if (nameInput && !nameInput.value.trim()) {
-              nameInput.value = file.name.replace(/\.png$/i, '').slice(0, 32);
-            }
-            loadSkinFromDataUrl(ev.target.result, appState.skinEditor.armModel, appState.skinEditor.hasCape);
-            showToast('Skin loaded into 3D preview. Click "Upload & Equip Skin" to save.', 'info');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      };
-
-      input.addEventListener('change', e => handleFile(e.target.files?.[0]));
-      if (dropzone) {
-        dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('border-prismcyan-400'); });
-        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-prismcyan-400'));
-        dropzone.addEventListener('drop', e => {
-          e.preventDefault();
-          dropzone.classList.remove('border-prismcyan-400');
-          handleFile(e.dataTransfer?.files?.[0]);
-        });
-      }
-    }
-
-    window.downloadCurrentSkinPNG = function () {
-      if (!appState.skinEditor.dataUrl) return;
-      const a = document.createElement('a');
-      a.href = appState.skinEditor.dataUrl;
-      a.download = `${(document.getElementById('skin-name-input')?.value || 'blocksmith_skin').trim()}.png`;
-      a.click();
-    };
-
-    window.saveAndEquipSkin = async function () {
-      if (!appState.user) {
-        showToast('Sign in to upload and equip skins.', 'amber');
-        return;
-      }
-      const skinName = document.getElementById('skin-name-input').value.trim();
-      if (!skinName) {
-        showToast('Please enter a title for your skin before uploading.', 'amber');
-        return;
-      }
-
-      try {
-        await ensureUserProfileExists();
-        const blob = await (await fetch(appState.skinEditor.dataUrl)).blob();
-        const storagePath = `${appState.user.id}/${Date.now()}.png`;
-
-        const { error: upErr } = await supabaseClient.storage
-          .from('skins')
-          .upload(storagePath, blob, { contentType: 'image/png', upsert: true });
-        if (upErr) throw upErr;
-
-        const { data: pubData } = supabaseClient.storage.from('skins').getPublicUrl(storagePath);
-        const finalPublicUrl = pubData.publicUrl;
-
-        const { data: skinRow, error: insErr } = await supabaseClient
-          .from('user_skins')
-          .insert({
-            user_id: appState.user.id,
-            name: skinName,
-            storage_path: storagePath,
-            public_url: finalPublicUrl,
-            arm_model: appState.skinEditor.armModel
-          })
-          .select()
-          .single();
-        if (insErr) throw insErr;
-
-        await supabaseClient
-          .from('profiles')
-          .update({
-            avatar_skin_url: finalPublicUrl,
-            skin_arm_model: appState.skinEditor.armModel,
-            cloak_enabled: appState.skinEditor.hasCape
-          })
-          .eq('id', appState.user.id);
-
-        appState.profile.savedSkins.unshift({
-          id: skinRow.id,
-          name: skinName,
-          dataUrl: finalPublicUrl,
-          armModel: appState.skinEditor.armModel,
-          hasCape: appState.skinEditor.hasCape
-        });
-
-        appState.profile.avatar_skin_url = finalPublicUrl;
-        renderSavedSkinsGrid();
-        renderAccountAvatar();
-        showToast(`Uploaded & equipped "${skinName}"!`, 'success');
-      } catch (err) {
-        showToast(err.message || 'Failed to upload skin.', 'amber');
-      }
-    };
-
-    window.equipSavedSkin = async function (skinId) {
-      const skin = appState.profile.savedSkins.find(s => s.id === skinId);
-      if (!skin) return;
-      appState.profile.avatar_skin_url = skin.dataUrl;
-      loadSkinFromDataUrl(skin.dataUrl, skin.armModel || 'classic', Boolean(skin.hasCape));
-      if (appState.user) {
-        await supabaseClient
-          .from('profiles')
-          .update({
-            avatar_skin_url: skin.dataUrl,
-            skin_arm_model: skin.armModel || 'classic'
-          })
-          .eq('id', appState.user.id);
-      }
-      renderAccountAvatar();
-      showToast(`Equipped "${skin.name}".`, 'success');
-    };
-
-    window.deleteSavedSkin = async function (skinId) {
-      try {
-        await supabaseClient.from('user_skins').delete().eq('id', skinId);
-        appState.profile.savedSkins = appState.profile.savedSkins.filter(s => s.id !== skinId);
-        renderSavedSkinsGrid();
-        showToast('Removed skin from locker.', 'info');
-      } catch (err) {
-        showToast(err.message || 'Could not remove skin.', 'amber');
-      }
-    };
-
-    function renderSavedSkinsGrid() {
-      const grid = document.getElementById('saved-skins-grid');
-      const countEl = document.getElementById('saved-skins-count');
-      if (!grid) return;
-      const list = appState.profile.savedSkins || [];
-      if (countEl) countEl.textContent = `${list.length} skin${list.length === 1 ? '' : 's'} saved`;
-
-      if (list.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-xs text-slate-500 py-3">No skins saved in your locker yet.</p>`;
-        return;
-      }
-
-      grid.innerHTML = list.map(s => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slatevoxel-950 border border-slatevoxel-800">
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-white truncate">${escapeHtml(s.name)}</div>
-            <div class="text-[10px] font-mono text-slate-400 uppercase">${escapeHtml(s.armModel || 'classic')} rig</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="equipSavedSkin('${s.id}')" class="px-2.5 py-1 rounded bg-prismcyan-500/20 text-prismcyan-300 hover:bg-prismcyan-500 hover:text-slate-950 font-bold text-[11px]">Equip</button>
-            <button type="button" onclick="deleteSavedSkin('${s.id}')" class="px-2 py-1 rounded bg-slatevoxel-850 text-slate-400 hover:text-rose-300 text-[11px]">&times;</button>
-          </div>
-        </div>
-      `).join('');
     }
 
     // =========================================================================
@@ -1885,8 +1137,8 @@
       document.querySelectorAll('.hub-cat-btn').forEach(btn => {
         const active = btn.dataset.hubcat === cat;
         btn.className = active
-          ? 'hub-cat-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-amberforge-500 text-slate-950'
-          : 'hub-cat-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700';
+          ? 'hub-cat-btn min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-bold shrink-0 bg-amberforge-500 text-slate-950'
+          : 'hub-cat-btn min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-semibold shrink-0 bg-slatevoxel-850 text-slate-300 hover:text-white border border-slatevoxel-700';
       });
       renderHubItems();
     };
@@ -1907,10 +1159,10 @@
 
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full voxel-panel rounded-3xl p-10 text-center space-y-3">
+          <div class="col-span-full voxel-panel rounded-2xl sm:rounded-3xl p-8 sm:p-10 text-center space-y-3">
             <h3 class="font-display text-xl font-bold text-white">No Creations Listed Yet</h3>
-            <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Be the first creator to publish a Lua mod, voxel world, skin pack, or blueprint to the BlockSmith Fair Creation Hub.</p>
-            <button onclick="openPublishModal()" class="voxel-btn px-5 py-2.5 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
+            <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Be the first creator to publish a Lua 5.4 mod, voxel world, texture pack, or blueprint to the BlockSmith Fair Creation Hub.</p>
+            <button onclick="openPublishModal()" class="voxel-btn min-h-[44px] px-5 py-2.5 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
               + Publish First Creation
             </button>
           </div>
@@ -1920,32 +1172,33 @@
 
       grid.innerHTML = filtered.map(item => {
         return `
-          <article onclick="openCreationDetail('${item.id}')" tabindex="0" onkeydown="if(event.key==='Enter')openCreationDetail('${item.id}')" class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4 cursor-pointer hover:border-prismcyan-500/60 transition">
+          <article onclick="openCreationDetail('${item.id}')" tabindex="0" onkeydown="if(event.key==='Enter')openCreationDetail('${item.id}')" class="voxel-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 cursor-pointer hover:border-emeraldforge-400/60 transition">
             <div class="space-y-2">
               ${galleryHtml(item)}
-              <div class="flex items-center justify-between gap-2">
-                <span class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-slatevoxel-850 border border-slatevoxel-700 text-[10px] font-mono uppercase text-prismcyan-300">${escapeHtml(item.category)}</span>${statusBadge(item.status)}</span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-slatevoxel-850 border border-slatevoxel-700 text-[10px] font-mono uppercase text-emeraldforge-300">${escapeHtml(item.category)}</span>${statusBadge(item.status)}</span>
                 <span class="px-2 py-0.5 rounded bg-amberforge-500/15 border border-amberforge-500/40 text-[10px] font-mono font-bold text-amberforge-300">${escapeHtml(item.license || 'Free')}${item.version ? ' &bull; v' + escapeHtml(item.version) : ''}</span>
               </div>
               <h3 class="font-display text-lg font-bold text-white">${escapeHtml(item.title)}</h3>
               <p class="text-xs text-slate-400">by <span class="text-slate-200 font-semibold">${escapeHtml(item.author)}</span></p>
               ${starsHtml(item.id)}
               <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(item.description || '')}</p>
-              <p class="text-[11px] text-prismcyan-300">Click for details, images and reviews</p>
+              <p class="text-[11px] text-emeraldforge-300">Tap for details, images and reviews</p>
             </div>
             <div class="pt-3 border-t border-slatevoxel-800 flex items-center justify-between gap-2">
               <span class="text-[11px] font-mono text-slate-500">${item.downloads || 0} downloads</span>
-              ${appState.user && item.author_id === appState.user.id ? `<button onclick="event.stopPropagation();openEditCreation('${item.id}')" class="voxel-btn px-3 py-2 rounded-xl border border-prismcyan-500/50 text-prismcyan-300 font-bold text-xs">Edit</button>` : ''}
-              <a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="event.stopPropagation();countDownload('${item.id}')" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
-                Download
-              </a>
+              <div class="flex items-center gap-1.5">
+                ${appState.user && item.author_id === appState.user.id ? `<button onclick="event.stopPropagation();openEditCreation('${item.id}')" class="voxel-btn min-h-[38px] px-3 py-2 rounded-xl border border-prismcyan-500/50 text-prismcyan-300 font-bold text-xs">Edit</button>` : ''}
+                <a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="event.stopPropagation();countDownload('${item.id}')" class="voxel-btn min-h-[38px] px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs flex items-center">
+                  Download
+                </a>
+              </div>
             </div>
           </article>
         `;
       }).join('');
     };
 
-    // downloading needs no account: the card's link goes straight to the public file; this only bumps the counter
     window.countDownload = function (id) {
       const item = appState.hub.items.find(i => i.id === id);
       if (item) item.downloads = (item.downloads || 0) + 1;
@@ -1961,12 +1214,12 @@
         return;
       }
       grid.innerHTML = mine.map(item => `
-        <div class="voxel-panel rounded-2xl p-4 space-y-1.5">
+        <div class="voxel-panel rounded-2xl p-4 space-y-2">
           <div class="text-[10px] font-mono uppercase text-amberforge-400">${escapeHtml(item.category)} &bull; ${item.downloads || 0} downloads &nbsp;${statusBadge(item.status)}</div>
           <div class="font-bold text-sm text-white">${escapeHtml(item.title)}</div>
           <p class="text-xs text-slate-400">${escapeHtml(item.description || '')}</p>
           ${galleryHtml(item)}
-          <div class="flex gap-2 mt-1"><button onclick="openCreationDetail('${item.id}')" class="voxel-btn px-3 py-1.5 rounded-lg border border-slatevoxel-700 text-slate-200 font-bold text-xs">View</button><button onclick="openEditCreation('${item.id}')" class="voxel-btn px-3 py-1.5 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs">Edit / add images</button></div>
+          <div class="flex gap-2 pt-1"><button onclick="openCreationDetail('${item.id}')" class="voxel-btn min-h-[36px] px-3 py-1.5 rounded-lg border border-slatevoxel-700 text-slate-200 font-bold text-xs">View</button><button onclick="openEditCreation('${item.id}')" class="voxel-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-emeraldforge-400 text-slate-950 font-bold text-xs">Edit / add images</button></div>
         </div>
       `).join('');
     }
@@ -1987,11 +1240,10 @@
       document.getElementById('publish-modal').classList.add('hidden');
     };
 
-    // after an upload: is the file really reachable at its public address? (a row must never point at a file that is not there)
     async function verifyPublicFile(url, what) {
       let r;
       try { r = await fetch(url, { method: 'GET', cache: 'no-store', headers: { Range: 'bytes=0-0' } }); }
-      catch (e) { return; }                                   // the browser could not ask (offline/CORS): do not block the save on that
+      catch (e) { return; }
       if (!(r.ok || r.status === 206)) throw new Error(`${what} was uploaded but is not reachable at its public address (HTTP ${r.status}). Nothing was saved. Check that the Storage bucket is Public and try again.`);
     }
 
@@ -2027,7 +1279,7 @@
           throw new Error('File exceeds the 50 MB package limit.');
         }
 
-        const pkgMeta = await requirePackageOk(pkgFile, category);       // .bsmod rules for mods and texture packs (throws a readable error)
+        const pkgMeta = await requirePackageOk(pkgFile, category);
         const sha256Hash = await computeFileSha256(pkgFile);
         const ext = (pkgFile.name.split('.').pop() || 'zip').toLowerCase();
         const storagePath = `${appState.user.id}/${slug}.${ext}`;
@@ -2057,12 +1309,11 @@
         if (insErr) {
           throw new Error(`Database insert failed (${insErr.message}).`);
         }
-        // the extra columns of supabase_store.sql: best effort, so publishing still works on a database that has not been given them yet
         await supabaseClient.from('creations').update({
           description,
           ...(pkgMeta ? { pkg_id: pkgMeta.id, pkg_version: pkgMeta.version, pkg_license: pkgMeta.license, pkg_kind: pkgMeta.kind } : {})
         }).eq('id', inserted.id);
-        await supabaseClient.from('creations').update({ status }).eq('id', inserted.id);     // (own call: a database without supabase_status.sql still keeps the description)
+        await supabaseClient.from('creations').update({ status }).eq('id', inserted.id);
 
         appState.hub.items.unshift({
           id: inserted.id,
@@ -2083,6 +1334,7 @@
         closePublishModal();
         e.target.reset();
         renderHubItems();
+        renderLandingHubPreview();
         renderUserPublishedCreations();
         showToast(`Published "${title}" - free for everyone.`, 'success');
       } catch (err) {
@@ -2095,7 +1347,6 @@
       }
     };
 
-
     // =========================================================================
     // EDIT CREATIONS: text, new package version, screenshots, delete
     // =========================================================================
@@ -2106,7 +1357,7 @@
       return `<div class="space-y-1.5"><img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(item.title)} preview" loading="lazy" class="w-full h-36 object-cover rounded-lg border border-slatevoxel-700" />${thumbs ? `<div class="grid grid-cols-3 gap-1.5">${thumbs}</div>` : ''}</div>`;
     }
 
-    const editState = { id: null, list: [], pkg: null, pkgMeta: null };   // list: {url} already uploaded, or {file} chosen
+    const editState = { id: null, list: [], pkg: null, pkgMeta: null };
     const IMAGE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
     window.openEditCreation = function (id) {
@@ -2124,13 +1375,12 @@
     };
     window.closeEditModal = function () { document.getElementById('edit-modal').classList.add('hidden'); };
 
-    // one list: items are {url} (already uploaded) or {file} (chosen, uploaded on Save)
     function renderEditImages() {
       document.getElementById('edit-images').innerHTML = editState.list.map((it, i) => {
         const src = it.url || URL.createObjectURL(it.file);
         return `<div class="space-y-1"><img src="${escapeHtml(src)}" alt="" class="h-20 w-full object-cover rounded border border-slatevoxel-700" />
-          <div class="flex gap-1"><button type="button" onclick="editImageCover(${i})" class="flex-1 text-[10px] text-prismcyan-300 border border-slatevoxel-700 rounded">${i === 0 ? 'Cover' : 'Make cover'}</button>
-          <button type="button" onclick="editImageRemove(${i})" class="flex-1 text-[10px] text-red-300 border border-slatevoxel-700 rounded">Remove</button></div></div>`;
+          <div class="flex gap-1"><button type="button" onclick="editImageCover(${i})" class="flex-1 min-h-[28px] text-[10px] text-emeraldforge-300 border border-slatevoxel-700 rounded">${i === 0 ? 'Cover' : 'Make cover'}</button>
+          <button type="button" onclick="editImageRemove(${i})" class="flex-1 min-h-[28px] text-[10px] text-red-300 border border-slatevoxel-700 rounded">Remove</button></div></div>`;
       }).join('');
     }
     window.editImageRemove = function (i) { editState.list.splice(i, 1); renderEditImages(); };
@@ -2170,7 +1420,6 @@
         const uid = appState.user.id;
         const patch = { title: document.getElementById('edit-title').value.trim(), description: document.getElementById('edit-desc').value.trim(), status: document.getElementById('edit-status').value };
         if (!patch.title) throw new Error('The title cannot be empty.');
-        // new screenshots
         const urls = [];
         for (const it of editState.list) {
           if (it.url) { urls.push(it.url); continue; }
@@ -2181,7 +1430,6 @@
           urls.push(supabaseClient.storage.from('previews').getPublicUrl(path).data.publicUrl);
         }
         patch.images = urls;
-        // new package version
         let sha = null, packageUrl = null;
         if (editState.pkg) {
           sha = await computeFileSha256(editState.pkg);
@@ -2198,7 +1446,7 @@
         if (upErr) throw new Error(`Saving failed (${upErr.message}). Have supabase_edit.sql and supabase_status.sql been run?`);
         item.title = patch.title; item.description = patch.description; item.images = urls; item.status = patch.status;
         if (packageUrl) { item.packageUrl = packageUrl; item.sha256 = sha; if (editState.pkgMeta) { item.version = editState.pkgMeta.version; item.license = editState.pkgMeta.license; } }
-        closeEditModal(); renderHubItems(); renderUserPublishedCreations();
+        closeEditModal(); renderHubItems(); renderLandingHubPreview(); renderUserPublishedCreations();
         showToast('Saved.', 'success');
       } catch (err) {
         showToast(err.message || 'Could not save.', 'amber');
@@ -2211,19 +1459,17 @@
       const { error } = await supabaseClient.from('creations').delete().eq('id', item.id);
       if (error) { showToast(`Could not delete (${error.message}).`, 'amber'); return; }
       appState.hub.items = appState.hub.items.filter(i => i.id !== item.id);
-      closeEditModal(); renderHubItems(); renderUserPublishedCreations();
+      closeEditModal(); renderHubItems(); renderLandingHubPreview(); renderUserPublishedCreations();
       showToast('Deleted.', 'success');
     };
-
 
     // =========================================================================
     // DETAILS PAGE + REVIEWS
     // =========================================================================
-    // how finished a creation is: set by its creator (wip / beta / complete)
     const STATUS_INFO = {
       wip:      { label: 'Work in progress', short: 'WIP',      cls: 'bg-orange-500/15 border-orange-500/50 text-orange-300' },
       beta:     { label: 'Beta',             short: 'BETA',     cls: 'bg-violet-500/15 border-violet-500/50 text-violet-300' },
-      complete: { label: 'Complete',         short: 'COMPLETE', cls: 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300' }
+      complete: { label: 'Complete',         short: 'COMPLETE', cls: 'bg-emeraldforge-500/15 border-emeraldforge-500/50 text-emeraldforge-300' }
     };
     function statusBadge(status, long) {
       const i = STATUS_INFO[status] || STATUS_INFO.complete;
@@ -2251,8 +1497,8 @@
       document.getElementById('detail-body').textContent = item.description || 'No description yet.';
       const own = appState.user && item.author_id === appState.user.id;
       document.getElementById('detail-actions').innerHTML =
-        `<a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="countDownload('${item.id}')" class="voxel-btn px-5 py-2.5 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">Download</a>` +
-        (own ? `<button onclick="closeCreationDetail();openEditCreation('${item.id}')" class="voxel-btn px-4 py-2.5 rounded-xl border border-prismcyan-500/50 text-prismcyan-300 font-bold text-sm">Edit</button>` : '') +
+        `<a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="countDownload('${item.id}')" class="voxel-btn min-h-[42px] px-5 py-2.5 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm flex items-center">Download</a>` +
+        (own ? `<button onclick="closeCreationDetail();openEditCreation('${item.id}')" class="voxel-btn min-h-[42px] px-4 py-2.5 rounded-xl border border-emeraldforge-500/50 text-emeraldforge-300 font-bold text-sm">Edit</button>` : '') +
         (item.sha256 ? `<span class="text-[10px] font-mono text-slate-500 break-all" title="SHA-256 of the file">SHA-256 ${escapeHtml(item.sha256.slice(0, 16))}…</span>` : '');
       renderDetailGallery(item, 0);
       document.getElementById('detail-modal').classList.remove('hidden');
@@ -2273,8 +1519,8 @@
       if (!imgs.length) { box.innerHTML = ''; return; }
       const i = Math.max(0, Math.min(index, imgs.length - 1));
       box.innerHTML = `<div class="space-y-2">
-        <img src="${escapeHtml(imgs[i])}" alt="${escapeHtml(item.title)} image ${i + 1} of ${imgs.length}" class="w-full max-h-[22rem] object-contain rounded-xl border border-slatevoxel-700 bg-slatevoxel-950" />
-        ${imgs.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">${imgs.map((u, k) => `<button type="button" onclick="detailImage(${k})" aria-label="Show image ${k + 1}" class="shrink-0 rounded-lg border ${k === i ? 'border-prismcyan-400' : 'border-slatevoxel-700'}"><img src="${escapeHtml(u)}" alt="" loading="lazy" class="h-16 w-24 object-cover rounded-lg" /></button>`).join('')}</div>` : ''}
+        <img src="${escapeHtml(imgs[i])}" alt="${escapeHtml(item.title)} image ${i + 1} of ${imgs.length}" class="w-full max-h-[20rem] sm:max-h-[22rem] object-contain rounded-xl border border-slatevoxel-700 bg-slatevoxel-950" />
+        ${imgs.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">${imgs.map((u, k) => `<button type="button" onclick="detailImage(${k})" aria-label="Show image ${k + 1}" class="shrink-0 rounded-lg border ${k === i ? 'border-emeraldforge-400' : 'border-slatevoxel-700'}"><img src="${escapeHtml(u)}" alt="" loading="lazy" class="h-14 w-20 sm:h-16 sm:w-24 object-cover rounded-lg" /></button>`).join('')}</div>` : ''}
       </div>`;
     }
     window.detailImage = function (k) { const item = appState.hub.items.find(i => i.id === detailState.id); if (item) renderDetailGallery(item, k); };
@@ -2289,7 +1535,7 @@
         if (error) throw error;
         rows = data || [];
       } catch (e) { failed = true; }
-      if (id !== detailState.id) return;                       // closed or switched while loading
+      if (id !== detailState.id) return;
       if (failed) { list.innerHTML = '<p class="text-xs text-slate-500">Reviews are not switched on yet (the owner has to run supabase_reviews.sql).</p>'; document.getElementById('detail-review-form').innerHTML = ''; return; }
       const count = rows.length, avg = count ? rows.reduce((a, r) => a + r.rating, 0) / count : 0;
       appState.hub.ratings[id] = { avg: Math.round(avg * 100) / 100, count };
@@ -2306,21 +1552,21 @@
     function renderReviewForm() {
       const box = document.getElementById('detail-review-form');
       const item = appState.hub.items.find(i => i.id === detailState.id);
-      if (!appState.user) { box.innerHTML = `<p class="text-xs text-slate-400"><button class="underline text-prismcyan-300" onclick="closeCreationDetail();switchMainTab('account')">Sign in</button> to write a review.</p>`; return; }
+      if (!appState.user) { box.innerHTML = `<p class="text-xs text-slate-400"><button class="underline text-emeraldforge-300" onclick="closeCreationDetail();switchMainTab('account')">Sign in</button> to write a review.</p>`; return; }
       if (item && item.author_id === appState.user.id) { box.innerHTML = `<p class="text-xs text-slate-500">You can't review your own creation.</p>`; return; }
       const mine = detailState.mine;
       detailState.rating = mine ? mine.rating : 0;
       box.innerHTML = `<form onsubmit="submitReview(event)" class="space-y-2">
         <div class="text-xs font-bold uppercase text-slate-400">${mine ? 'Your review' : 'Write a review'}</div>
-        <div id="review-stars" class="flex gap-1" role="radiogroup" aria-label="Rating"></div>
+        <div id="review-stars" class="flex gap-1.5" role="radiogroup" aria-label="Rating"></div>
         <textarea id="review-body" rows="3" maxlength="1000" placeholder="What did you think? (optional)" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">${escapeHtml(mine ? mine.body : '')}</textarea>
-        <div class="flex gap-2"><button type="submit" id="review-submit" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">${mine ? 'Save review' : 'Post review'}</button>
-        ${mine ? `<button type="button" onclick="deleteMyReview()" class="voxel-btn px-4 py-2 rounded-xl border border-red-500/60 text-red-300 font-bold text-xs">Delete my review</button>` : ''}</div></form>`;
+        <div class="flex flex-wrap gap-2"><button type="submit" id="review-submit" class="voxel-btn min-h-[40px] px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">${mine ? 'Save review' : 'Post review'}</button>
+        ${mine ? `<button type="button" onclick="deleteMyReview()" class="voxel-btn min-h-[40px] px-4 py-2 rounded-xl border border-red-500/60 text-red-300 font-bold text-xs">Delete my review</button>` : ''}</div></form>`;
       drawReviewStars();
     }
     function drawReviewStars() {
       document.getElementById('review-stars').innerHTML = [1, 2, 3, 4, 5].map(n =>
-        `<button type="button" role="radio" aria-checked="${detailState.rating === n}" aria-label="${n} star${n > 1 ? 's' : ''}" onclick="pickStars(${n})" class="text-2xl leading-none ${n <= detailState.rating ? 'text-amberforge-300' : 'text-slate-600'} hover:text-amberforge-200">★</button>`).join('');
+        `<button type="button" role="radio" aria-checked="${detailState.rating === n}" aria-label="${n} star${n > 1 ? 's' : ''}" onclick="pickStars(${n})" class="min-w-[36px] min-h-[36px] text-2xl leading-none ${n <= detailState.rating ? 'text-amberforge-300' : 'text-slate-600'} hover:text-amberforge-200">★</button>`).join('');
     }
     window.pickStars = function (n) { detailState.rating = n; drawReviewStars(); };
 
@@ -2360,21 +1606,17 @@
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
-    window.addEventListener('resize', resizeThreeSkinViewer);
     window.onload = async function () {
-      initThreeSkinViewer();
-      setupSkinFileUploader();
+      renderLandingHubPreview();
       await syncFromSupabase();
       renderHubItems();
       updateAccountUI();
-      if (new URLSearchParams(window.location.search).has('engine_callback')) showEngineBanner();   // the game asked to sign in
+      if (new URLSearchParams(window.location.search).has('engine_callback')) showEngineBanner();
     };
   </script>
 <script>
 // BlockSmith store additions for index.html: package checking in the browser, and "sign the game in" (engine_callback).
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// The browser check is for the developer's convenience only: the rules that count are enforced again by the database policies
-// (supabase_store.sql) and by tools/build_hub_index.py, and the game checks every package when it installs it.
 (function () {
   'use strict';
   const ALLOWED = ['lua', 'json', 'txt', 'md', 'conf', 'png', 'jpg', 'jpeg', 'ogg', 'wav', 'bbmodel', 'obj', 'b3d'];
@@ -2394,7 +1636,6 @@
     return kv;
   }
 
-  // -> { ok, errors[], kind, id, title, author, version, license, description, files }
   async function inspectPackage(file) {
     const r = { ok: false, errors: [] };
     if (file.size > MAX_PACKAGE) { r.errors.push('Bigger than 16 MB (' + (file.size / 1048576).toFixed(1) + ' MB).'); return r; }
@@ -2417,7 +1658,7 @@
       if (n.indexOf('\\') >= 0 || n[0] === '/' || parts.indexOf('..') >= 0 || parts.some(function (p) { return p[0] === '.'; })) { r.errors.push('A file name is not allowed: ' + n); return; }
       const last = parts[parts.length - 1];
       const ext = last.indexOf('.') >= 0 ? last.split('.').pop().toLowerCase() : '';
-      if (ALLOWED.indexOf(ext) < 0) r.errors.push('A file type is not allowed: ' + n);
+      if (ALLOWED.indexOf(ext) < 0) { r.errors.push('A file type is not allowed: ' + n); return; }
       if (lower[n.toLowerCase()]) r.errors.push('Two files differ only by capital letters: ' + n);
       lower[n.toLowerCase()] = 1;
     });
@@ -2434,11 +1675,10 @@
     return r;
   }
 
-  // The publish form: what the selected category needs. Throws a readable Error when the file can't be published.
   async function requirePackageOk(file, category) {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     const want = KIND_FOR_CATEGORY[category];
-    if (!want) return null;                                   // worlds, skins, blueprints: not game packages (yet)
+    if (!want) return null;
     if (ext !== 'bsmod') throw new Error('Mods and texture packs are published as .bsmod files. Turn your zip into one with the converter tool (tools/zip2bsmod_gui.py), then upload that.');
     const r = await inspectPackage(file);
     if (!r.ok) throw new Error('This package would not install: ' + r.errors[0] + (r.errors.length > 1 ? ' (+' + (r.errors.length - 1) + ' more)' : ''));
@@ -2446,7 +1686,6 @@
     return r;
   }
 
-  // shows the result under the file picker
   async function onPackageChosen(input) {
     const box = document.getElementById('pub-check');
     if (!box) return;
@@ -2458,7 +1697,7 @@
     const r = await inspectPackage(file);
     if (ext === 'zip' && !r.ok) { box.className = 'text-xs text-amber-400'; box.textContent = 'A plain zip is not a BlockSmith package yet: ' + r.errors[0] + ' Use the converter tool to make a .bsmod.'; return; }
     if (r.ok) {
-      box.className = 'text-xs text-emerald-400';
+      box.className = 'text-xs text-emeraldforge-400';
       box.textContent = 'OK: ' + r.kind + " '" + r.id + "' v" + r.version + ' by ' + r.author + ' (' + r.license + '), ' + r.files + ' files. The game can install this.';
       const t = document.getElementById('pub-title'); if (t && !t.value) t.value = r.title;
       const d = document.getElementById('pub-desc'); if (d && !d.value && r.description) d.value = r.description.slice(0, 220);
@@ -2469,13 +1708,6 @@
     }
   }
 
-  // -------------------------------------------------------------------------
-  // The game signs in through the browser:  <site>/?engine_callback=http://127.0.0.1:<port>/auth&state=<random>
-  // After the player is signed in here and presses "Allow", the browser goes to
-  //   http://127.0.0.1:<port>/auth?state=<same state>&token=<access token>&user=<username>
-  // Only a loopback address (the player's own computer) is accepted, and the player must press the button: a link on another
-  // site can't sign anybody's game in by itself.
-  // -------------------------------------------------------------------------
   function engineRequest() {
     const q = new URLSearchParams(window.location.search);
     const cb = q.get('engine_callback') || '', state = q.get('state') || '';
@@ -2492,18 +1724,18 @@
     let host = document.getElementById('engine-signin-banner');
     if (!host) {
       host = document.createElement('div'); host.id = 'engine-signin-banner';
-      host.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:14px 18px;color:#fff;font:14px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+      host.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;width:calc(100vw - 24px);max-width:480px;background:#0a0f12;border:1.5px solid #34d399;border-radius:14px;padding:14px 16px;color:#fff;font:14px system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.6)';
       document.body.appendChild(host);
     }
     const { data } = await supabaseClient.auth.getSession();
     const session = data && data.session;
     host.textContent = '';
-    const msg = document.createElement('div'); msg.style.marginBottom = '8px';
+    const msg = document.createElement('div'); msg.style.marginBottom = '10px';
     const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-    function btn(text, bg, fn) { const b = document.createElement('button'); b.textContent = text; b.style.cssText = 'padding:6px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer;background:' + bg + ';color:#020617'; b.onclick = fn; row.appendChild(b); }
+    function btn(text, bg, fn) { const b = document.createElement('button'); b.textContent = text; b.style.cssText = 'min-height:38px;padding:8px 16px;border-radius:8px;border:0;font-weight:700;cursor:pointer;background:' + bg + ';color:#020617'; b.onclick = fn; row.appendChild(b); }
     if (!session) {
       msg.textContent = 'The BlockSmith game wants to sign in. Sign in here first, then come back to this page.';
-      btn('Sign in', '#38bdf8', function () { if (window.switchMainTab) window.switchMainTab('account'); host.style.display = 'none'; });
+      btn('Sign in', '#4ade80', function () { if (window.switchMainTab) window.switchMainTab('account'); host.style.display = 'none'; });
     } else {
       const name = (typeof appState !== 'undefined' && appState.profile && appState.profile.username) || session.user.email;
       msg.textContent = 'Let the BlockSmith game on this computer sign in as ' + name + '?';
@@ -2526,7 +1758,6 @@
   window.__bsmodWeb = { parseConf: parseConf, engineRequest: engineRequest };
   if (typeof module !== 'undefined') module.exports = window.__bsmodWeb;
 })();
-
 </script>
 </body>
 </html>
