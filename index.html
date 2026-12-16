@@ -852,7 +852,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         .from('profiles')
         .select('*')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
       if (data) {
         appState.profile.id = data.id;
         appState.profile.username = data.username || '';
@@ -864,6 +864,32 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         if (data.avatar_skin_url) {
           loadSkinFromDataUrl(data.avatar_skin_url, data.skin_arm_model || 'classic', Boolean(data.cloak_enabled));
         }
+      } else if (appState.user) {
+        await ensureUserProfileExists();
+      }
+    }
+
+    async function ensureUserProfileExists() {
+      if (!appState.user) return;
+      const fallbackUsername = (
+        appState.profile.username ||
+        (appState.user.email ? appState.user.email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '') : '') ||
+        `player_${appState.user.id.replace(/-/g, '').slice(0, 8)}`
+      ).slice(0, 24);
+
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .upsert(
+          { id: appState.user.id, username: fallbackUsername },
+          { onConflict: 'id' }
+        )
+        .select()
+        .single();
+
+      if (!error && data) {
+        appState.profile.id = data.id;
+        appState.profile.username = data.username;
+        appState.profile.created_at = data.created_at;
       }
     }
 
@@ -1724,6 +1750,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       }
 
       try {
+        await ensureUserProfileExists();
         const blob = await (await fetch(appState.skinEditor.dataUrl)).blob();
         const storagePath = `${appState.user.id}/${Date.now()}.png`;
 
@@ -2101,6 +2128,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       }
 
       try {
+        await ensureUserProfileExists();
         if (!pkgFile) {
           throw new Error('Please attach a .zip, .bspack, .bsm, or .png file to publish.');
         }
