@@ -41,6 +41,35 @@ def fetch_rows(base, key, getter=http_get):
     return rows
 
 
+def fetch_reviews(base, key, getter=http_get):
+    """creation id -> list of reviews, newest first. Best effort: a database without the reviews table just gives no reviews."""
+    q = urllib.parse.urlencode({"select": "creation_id,rating,body,created_at,profiles(username)", "order": "created_at.desc", "limit": "5000"})
+    try:
+        rows = json.loads(getter(base.rstrip("/") + "/rest/v1/reviews?" + q, {"apikey": key, "Authorization": "Bearer " + key}))
+    except Exception:
+        return {}
+    out = {}
+    if isinstance(rows, list):
+        for r in rows:
+            if isinstance(r, dict) and isinstance(r.get("rating"), int) and 1 <= r["rating"] <= 5:
+                out.setdefault(str(r.get("creation_id")), []).append(r)
+    return out
+
+
+def clean_text(t, n):
+    t = "".join(c if c >= " " or c in "\n" else " " for c in str(t or "")).replace("\r", "")
+    return " ".join(t.split())[:n]
+
+
+def review_fields(rs, show=5):
+    """what the game shows under a file: the average, the count and the newest few"""
+    if not rs:
+        return {}
+    return {"rating": round(sum(r["rating"] for r in rs) / len(rs), 2), "rating_count": len(rs),
+            "reviews": [{"user": clean_text(((r.get("profiles") or {}).get("username")) or "Player", 24), "rating": r["rating"],
+                         "text": clean_text(r.get("body"), 200)} for r in rs[:show]]}
+
+
 def allowed_download(url, base):
     """Only package files from this project's own storage (or https hosts given with --allow-host for tests)."""
     u = urllib.parse.urlparse(url)
@@ -48,7 +77,7 @@ def allowed_download(url, base):
     return u.scheme == "https" and u.hostname == b.hostname and u.path.startswith("/storage/v1/object/public/packages/")
 
 
-def build(rows, base, getter=http_get, allow=allowed_download):
+def build(rows, base, getter=http_get, allow=allowed_download, reviews=None):
     content, skipped, seen = [], [], set()
     for row in rows:
         name = "%s (%s)" % (row.get("title") or "?", row.get("slug") or row.get("id"))
@@ -85,6 +114,7 @@ def build(rows, base, getter=http_get, allow=allowed_download):
         author = ((row.get("profiles") or {}).get("username")) or entry["author"]
         entry.update({"author": author[:60], "sha256": sha, "download": url,
                       "description": (row.get("description") or entry["description"])[:600]})
+        entry.update(review_fields((reviews or {}).get(str(row.get("id")))))
         content.append(entry)
     content.sort(key=lambda e: (e["type"], e["title"].lower()))
     return content, skipped
@@ -102,7 +132,7 @@ def main(argv=None):
         rows = fetch_rows(a.url, a.key)
     except Exception as e:
         print("ERROR could not read the database: %s" % e); return 1
-    content, skipped = build(rows, a.url)
+    content, skipped = build(rows, a.url, reviews=fetch_reviews(a.url, a.key))
     for name, why in skipped:
         print("SKIP  %s: %s" % (name, why))
     for e in content:

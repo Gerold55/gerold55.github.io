@@ -69,12 +69,26 @@ check(text.count("not in this project's public packages storage") == 3, "outside
 check("could not download" in text, "a missing file is left out")
 check(not any("skin" in n for n, _ in skipped), "skins are silently not listed")
 check("already listed" in text, "a legacy row (path only) resolves to the public address (then loses to the newer same id)")
+# reviews: average, count, newest few, cleaned text
+rs = [{"creation_id": "c1", "rating": 5, "body": "Great\x00 mod\n\nreally", "profiles": {"username": "Sam"}}, {"creation_id": "c1", "rating": 2, "body": "x" * 500, "profiles": None}]
+f = H.review_fields(rs)
+check(f["rating"] == 3.5 and f["rating_count"] == 2 and len(f["reviews"]) == 2, "review average and count")
+check(f["reviews"][0]["text"] == "Great mod really" and f["reviews"][0]["user"] == "Sam", "review text is cleaned")
+check(len(f["reviews"][1]["text"]) == 200 and f["reviews"][1]["user"] == "Player", "long review cut, missing name -> Player")
+check(H.review_fields([]) == {} and len(H.review_fields(rs * 5)["reviews"]) == 5, "no reviews -> nothing; at most 5 shown")
+check(H.fetch_reviews("https://x.supabase.co", "k", lambda *a, **k: (_ for _ in ()).throw(OSError("no table"))) == {}, "a database without reviews gives none")
+got = H.fetch_reviews("https://x.supabase.co", "k", lambda *a, **k: json.dumps([{"creation_id": "c1", "rating": 4}, {"creation_id": "c1", "rating": 9}, {"creation_id": "c2", "rating": "x"}]))
+check(list(got) == ["c1"] and len(got["c1"]) == 1, "bad ratings are ignored")
+c2, _ = H.build(rows, BASE, getter, H.allowed_download, {(ST + "u1/a.bsmod")[-8:]: rs})
+check(any(e.get("rating") == 3.5 and e.get("reviews") for e in c2) and any("rating" not in e for e in c2), "reviews are attached to the right file only")
 # the whole program, with a fake database
 out = os.path.join(tempfile.mkdtemp(), "index.json")
 H.fetch_rows = lambda base, key, getter=None: rows
 H.http_get = getter
 import io as _io
-H.build.__defaults__ = (getter, H.allowed_download)
+H.build.__defaults__ = (getter, H.allowed_download, None)
+REV = {'x': []}
+H.fetch_reviews = lambda base, key, getter=None: REV['x']
 rc = H.main(["--out", out, "--url", BASE, "--key", "k"])
 check(rc == 0 and json.load(open(out))["format"] == 1 and len(json.load(open(out))["content"]) == 2, "main writes index.json")
 check(H.main(["--out", out, "--url", BASE]) == 1 or os.environ.get("SUPABASE_KEY"), "main refuses to run without a key")
