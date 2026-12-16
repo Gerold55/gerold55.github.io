@@ -1305,20 +1305,26 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       try {
         if (supabaseClient) {
           if (isReg) {
-            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            const { data, error } = await supabaseClient.auth.signUp({
+              email,
+              password,
+              options: {
+                data: { username: rawUsername }
+              }
+            });
             if (error) throw error;
-            if (data.user) {
-              const { error: profErr } = await supabaseClient.from('profiles').insert({
-                id: data.user.id,
-                username: rawUsername
-              });
-              if (profErr) throw profErr;
+
+            if (data.session && data.user) {
               appState.user = { id: data.user.id, email: data.user.email, created_at: data.user.created_at };
               appState.profile.id = data.user.id;
               appState.profile.username = rawUsername;
               appState.profile.created_at = new Date().toISOString();
+              await fetchSupabaseUserProfile(data.user.id);
+              showToast(`Account created for ${rawUsername}!`, 'success');
+            } else {
+              showToast(`Account created! Check ${email} to confirm your email, then sign in.`, 'info');
+              setAccountAuthMode('login');
             }
-            showToast(`Account created for ${rawUsername}!`, 'success');
           } else {
             const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
             if (error) throw error;
