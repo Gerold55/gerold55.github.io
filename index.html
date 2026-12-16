@@ -503,191 +503,21 @@
             Sign In
           </button>
         </form>
-      </div>
-    </div>
 
-    <!-- SIGNED-IN VIEW: Complete Player & Creator Dashboard -->
-    <div id="account-logged-in-view" class="hidden space-y-8">
-      <!-- A) Profile Header & Identity Card -->
-      <div class="voxel-panel rounded-2xl p-6 space-y-6">
-        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div class="flex items-center gap-4">
-            <canvas id="account-avatar-canvas" width="64" height="64" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-prismcyan-500 bg-slatevoxel-950 pixelated shrink-0"></canvas>
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 id="profile-username-display" class="font-display text-2xl font-bold text-white">Player</h2>
-                <span class="px-2 py-0.5 rounded bg-prismcyan-500/15 border border-prismcyan-500/40 text-prismcyan-300 text-[11px] font-mono font-bold">BLOCKSMITH ID</span>
-              </div>
-              <p id="profile-email-display" class="text-xs text-slate-400">player@domain.com</p>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-500 pt-0.5">
-                <span>UUID: <span id="profile-uid-display" class="text-slate-300 select-all">---</span></span>
-                <span>Joined: <span id="profile-joined-display" class="text-slate-300">---</span></span>
-              </div>
-            </div>
+        <!-- Email Verification & Resend Link Panel -->
+        <div id="acct-resend-box" class="hidden pt-4 border-t border-slatevoxel-800 space-y-3">
+          <div class="rounded-xl bg-amberforge-500/10 border border-amberforge-500/40 p-3.5 space-y-1">
+            <div id="acct-resend-title" class="text-xs font-mono font-bold text-amberforge-300 uppercase">Email Verification Required</div>
+            <p id="acct-resend-desc" class="text-xs text-slate-300 leading-relaxed">
+              Check your inbox for a verification link, or send a fresh link to your email below.
+            </p>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
-            <button onclick="openPublishModal()" class="voxel-btn px-4 py-2 rounded-lg bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 text-xs font-extrabold">
-              + Publish Creation
-            </button>
-            <button onclick="handleLogout()" class="voxel-btn px-4 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-700/60 text-xs font-bold text-rose-200">
-              Sign Out
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="acct-resend-email" type="email" placeholder="Enter your email address..." class="flex-1 px-3 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 focus:border-amberforge-400 focus:outline-none text-xs text-white" />
+            <button type="button" id="acct-resend-btn" onclick="handleResendConfirmation()" class="voxel-btn px-4 py-2 rounded-lg bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs whitespace-nowrap">
+              Resend Verification Email
             </button>
           </div>
-        </div>
-
-        <!-- Editable Profile Metadata & Creator Payout Onboarding -->
-        <form onsubmit="handleSaveProfileSettings(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 pt-5 border-t border-slatevoxel-800 items-end">
-          <div class="md:col-span-4">
-            <label class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-1.5">Display Username (profiles.username)</label>
-            <input id="profile-edit-username" type="text" required minlength="3" maxlength="24" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 focus:border-prismcyan-400 focus:outline-none text-sm text-white font-medium" />
-          </div>
-          <div class="md:col-span-5">
-            <label class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-              Stripe Connect Account ID <span class="text-amberforge-400">(90% Creator Payouts)</span>
-            </label>
-            <input id="profile-edit-stripe" type="text" placeholder="acct_... (Optional for receiving tips & sales)" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 focus:border-amberforge-400 focus:outline-none text-sm font-mono text-white" />
-          </div>
-          <div class="md:col-span-3">
-            <button type="submit" class="voxel-btn w-full py-2.5 px-4 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-xs font-bold text-white">
-              Save Profile Settings
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- B) Integrated Voxel Skin Uploader & Hardware-Accelerated Three.js 3D/2D Wardrobe -->
-      <div class="space-y-4">
-        <div>
-          <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Voxel Skin Uploader &amp; 3D/2D Wardrobe</h3>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Upload a standard 64&times;64 or 64&times;32 PNG voxel skin, preview in hardware-accelerated Three.js 3D or 2D paper-doll view, and equip to your account.</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Left: Live Three.js 3D & 2D Interactive Preview -->
-          <div class="lg:col-span-5 voxel-panel rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-mono uppercase tracking-wider text-prismcyan-400 font-bold">Live Voxel Render</span>
-              <div class="flex bg-slatevoxel-950 p-1 rounded-lg border border-slatevoxel-700 text-xs">
-                <button id="preview-mode-3d" onclick="setSkinPreviewMode('3d')" class="px-2.5 py-1 rounded bg-prismcyan-500 text-slate-950 font-bold">3D WebGL</button>
-                <button id="preview-mode-2d" onclick="setSkinPreviewMode('2d')" class="px-2.5 py-1 rounded text-slate-300 hover:text-white font-semibold">2D Paper-Doll</button>
-              </div>
-            </div>
-
-            <div class="relative bg-gradient-to-b from-slatevoxel-900 to-slatevoxel-950 border-2 border-slatevoxel-700 rounded-xl overflow-hidden h-80 sm:h-96">
-              <div id="three-skin-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
-              <canvas id="skin-2d-canvas" class="hidden w-full h-full block pixelated"></canvas>
-              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-slate-400 pointer-events-none">
-                <span>Drag to rotate &bull; Scroll to zoom</span>
-                <span id="skin-dimensions-badge" class="px-2 py-0.5 rounded bg-slatevoxel-900/90 border border-slatevoxel-700 text-slate-200">No Skin Loaded</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="toggleSkinSpin()" id="btn-spin-toggle" class="voxel-btn py-2 px-3 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-xs font-semibold text-white">
-                Pause Spin
-              </button>
-              <button onclick="toggleSkinOverlay()" id="btn-overlay-toggle" class="voxel-btn py-2 px-3 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-xs font-semibold text-prismcyan-400">
-                2nd Layer: ON
-              </button>
-              <button onclick="resetSkinAngle()" class="voxel-btn py-2 px-3 rounded-lg bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-xs font-semibold text-slate-200">
-                Reset View
-              </button>
-            </div>
-          </div>
-
-          <!-- Right: Upload Dropzone, Rig Controls & Personal Skin Locker -->
-          <div class="lg:col-span-7 space-y-6">
-            <div class="voxel-panel rounded-2xl p-5 sm:p-6 space-y-5">
-              <h4 class="font-display text-lg font-bold text-white">Upload &amp; Configure Skin Texture</h4>
-              <label id="skin-dropzone" for="skin-file-input" class="flex flex-col items-center justify-center border-2 border-dashed border-slatevoxel-600 hover:border-prismcyan-400 bg-slatevoxel-950/60 hover:bg-slatevoxel-900/80 rounded-xl p-6 cursor-pointer transition text-center">
-                <svg class="w-9 h-9 text-prismcyan-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="17 8 12 3 7 8"/>
-                  <line x1="12" y1="3" x2="12" y2="15"/>
-                </svg>
-                <span class="text-sm font-bold text-white">Click to browse or drag &amp; drop a PNG skin file</span>
-                <span class="text-xs text-slate-400 mt-1">Strictly validates 64&times;64 or 64&times;32 PNG (&le; 64 KB)</span>
-                <input id="skin-file-input" type="file" accept="image/png" class="hidden" />
-              </label>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Skin Title</label>
-                  <input id="skin-name-input" type="text" maxlength="32" class="w-full px-3.5 py-2.5 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 focus:border-prismcyan-400 focus:outline-none text-sm text-white font-medium" placeholder="Enter skin name..." />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Arm Model Type</label>
-                  <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="arm-classic-btn" onclick="setArmModel('classic')" class="py-2.5 px-3 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs border border-prismcyan-400">
-                      Classic (4px)
-                    </button>
-                    <button type="button" id="arm-slim-btn" onclick="setArmModel('slim')" class="py-2.5 px-3 rounded-lg bg-slatevoxel-950 text-slate-300 font-semibold text-xs border border-slatevoxel-700 hover:border-slatevoxel-500">
-                      Slim (3px)
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slatevoxel-800">
-                <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                  <input id="cape-toggle-checkbox" type="checkbox" onchange="toggleCape(this.checked)" class="w-4 h-4 rounded accent-prismcyan-500" />
-                  <span class="text-sm text-slate-200 font-medium">Equip Founders Prism Cloak / Cape</span>
-                </label>
-
-                <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                  <button type="button" onclick="downloadCurrentSkinPNG()" class="voxel-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slatevoxel-800 hover:bg-slatevoxel-700 border border-slatevoxel-600 text-xs sm:text-sm font-bold text-slate-200">
-                    Export PNG
-                  </button>
-                  <button type="button" onclick="saveAndEquipSkin()" class="voxel-btn flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-prismcyan-500 hover:bg-prismcyan-400 text-slate-950 text-xs sm:text-sm font-extrabold">
-                    Upload &amp; Equip Skin
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Saved Skins Locker -->
-            <div class="voxel-panel rounded-2xl p-5 sm:p-6 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="font-display text-base font-bold text-white">Your Saved Skins Locker</h4>
-                <span id="saved-skins-count" class="text-xs font-mono text-slate-400">0 skins saved</span>
-              </div>
-              <div id="saved-skins-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Populated dynamically -->
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- C) My Library & Purchases ("What I've Bought & Claimed") -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">My Library &amp; Purchases</h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Every mod, world, texture pack, skin pack, or blueprint you have purchased, tipped on, or claimed.</p>
-          </div>
-          <span id="library-count-badge" class="text-xs font-mono text-slate-400">0 items</span>
-        </div>
-        <div id="my-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <!-- D) My Published Creations -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">My Published Creations</h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Packages you have published to the BlockSmith Fair Creation Hub.</p>
-          </div>
-          <button onclick="openPublishModal()" class="voxel-btn px-4 py-2 rounded-lg bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 text-xs font-extrabold">
-            + Publish New Creation
-          </button>
-        </div>
-        <div id="user-creations-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Populated dynamically -->
         </div>
       </div>
     </div>
@@ -1118,6 +948,37 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       }
       updateBackendBadge(true);
 
+      // Handle Supabase redirect errors (e.g., otp_expired or invalid email confirmation link)
+      if (window.location.hash && window.location.hash.includes('error=')) {
+        const params = new URLSearchParams(window.location.hash.substring(1));
+        const errDesc = (params.get('error_description') || 'Email confirmation link is invalid or has expired.').replace(/\+/g, ' ');
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        setTimeout(() => {
+          switchMainTab('account');
+          setAccountAuthMode('login');
+          showResendVerificationBox(
+            '',
+            'Verification Link Expired or Invalid',
+            `${errDesc} Enter your email below to send a fresh confirmation link.`
+          );
+          showToast('Verification link expired. You can send another email below.', 'amber');
+        }, 150);
+      }
+
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+          appState.user = {
+            id: session.user.id,
+            email: session.user.email,
+            created_at: session.user.created_at
+          };
+          await fetchSupabaseUserProfile(session.user.id);
+          await fetchSupabaseUserSkins(session.user.id);
+          await fetchSupabaseUserLibrary(session.user.id);
+          updateAccountUI();
+        }
+      });
+
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session?.user) {
         appState.user = {
@@ -1287,6 +1148,58 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       switchMainTab('account');
     };
 
+    function showResendVerificationBox(email = '', title = 'Email Verification Required', desc = 'Check your inbox for the verification link, or send a fresh one below.') {
+      const box = document.getElementById('acct-resend-box');
+      if (!box) return;
+      box.classList.remove('hidden');
+      document.getElementById('acct-resend-title').textContent = title;
+      document.getElementById('acct-resend-desc').textContent = desc;
+      const emailInput = document.getElementById('acct-resend-email');
+      if (emailInput && email) {
+        emailInput.value = email;
+      } else if (emailInput && !emailInput.value) {
+        emailInput.value = document.getElementById('acct-email')?.value.trim() || '';
+      }
+    }
+
+    window.handleResendConfirmation = async function () {
+      if (!supabaseClient) {
+        showToast('Resend email requires Supabase Live mode.', 'amber');
+        return;
+      }
+      const email = (document.getElementById('acct-resend-email')?.value || document.getElementById('acct-email')?.value || '').trim();
+      if (!email) {
+        showToast('Please enter the email address you registered with.', 'amber');
+        return;
+      }
+
+      const btn = document.getElementById('acct-resend-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      try {
+        const redirectTarget = window.location.origin.startsWith('http')
+          ? window.location.origin + window.location.pathname
+          : undefined;
+
+        const { error } = await supabaseClient.auth.resend({
+          type: 'signup',
+          email,
+          options: redirectTarget ? { emailRedirectTo: redirectTarget } : undefined
+        });
+        if (error) throw error;
+
+        showToast(`Sent a fresh verification email to ${email}!`, 'success');
+        document.getElementById('acct-resend-title').textContent = 'New Verification Email Sent';
+        document.getElementById('acct-resend-desc').textContent = `We sent a fresh confirmation link to ${email}. Click the link in your inbox to activate your account.`;
+      } catch (err) {
+        showToast(err.message || 'Could not resend verification email.', 'amber');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend Verification Email';
+      }
+    };
+
     window.handleAuthSubmit = async function (e) {
       e.preventDefault();
       const email = document.getElementById('acct-email').value.trim();
@@ -1304,12 +1217,17 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
 
       try {
         if (supabaseClient) {
+          const redirectTarget = window.location.origin.startsWith('http')
+            ? window.location.origin + window.location.pathname
+            : undefined;
+
           if (isReg) {
             const { data, error } = await supabaseClient.auth.signUp({
               email,
               password,
               options: {
-                data: { username: rawUsername }
+                data: { username: rawUsername },
+                ...(redirectTarget ? { emailRedirectTo: redirectTarget } : {})
               }
             });
             if (error) throw error;
@@ -1322,12 +1240,26 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
               await fetchSupabaseUserProfile(data.user.id);
               showToast(`Account created for ${rawUsername}!`, 'success');
             } else {
-              showToast(`Account created! Check ${email} to confirm your email, then sign in.`, 'info');
               setAccountAuthMode('login');
+              showResendVerificationBox(
+                email,
+                'Confirm Your Email Address',
+                `We sent a confirmation link to ${email}. Didn't get it or did it expire? Send another email below.`
+              );
+              showToast(`Verification email sent to ${email}.`, 'info');
             }
           } else {
             const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error) throw error;
+            if (error) {
+              if (error.message && error.message.toLowerCase().includes('email not confirmed')) {
+                showResendVerificationBox(
+                  email,
+                  'Email Not Confirmed Yet',
+                  `Your account (${email}) hasn't been confirmed yet. Click below to send a new verification link.`
+                );
+              }
+              throw error;
+            }
             appState.user = { id: data.user.id, email: data.user.email, created_at: data.user.created_at };
             await fetchSupabaseUserProfile(data.user.id);
             await fetchSupabaseUserSkins(data.user.id);
