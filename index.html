@@ -881,7 +881,7 @@
           <textarea id="pub-desc" rows="3" required maxlength="220" placeholder="Describe your BlockSmith mod, world, texture pack, or blueprint..." class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white focus:border-amberforge-400 focus:outline-none"></textarea>
         </div>
 
-        <button type="submit" class="voxel-btn w-full py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">
+        <button type="submit" id="pub-submit-btn" class="voxel-btn w-full py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">
           Publish Creation
         </button>
       </form>
@@ -2384,7 +2384,10 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}`;
 
       const submitBtn = document.getElementById('pub-submit-btn');
-      submitBtn.disabled = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Publishing...';
+      }
 
       try {
         let packageUrl = '';
@@ -2392,12 +2395,16 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
 
         if (supabaseClient) {
           if (!pkgFile) {
-            throw new Error('Please attach a .zip or .bspack archive to publish to Supabase Storage.');
+            throw new Error('Please attach a .zip, .bspack, .bsm, or .png file to publish.');
           }
-          const storagePath = `${appState.user.id}/${slug}.zip`;
+          const ext = (pkgFile.name.split('.').pop() || 'zip').toLowerCase();
+          const storagePath = `${appState.user.id}/${slug}.${ext}`;
           const { error: upErr } = await supabaseClient.storage
             .from('packages')
-            .upload(storagePath, pkgFile, { contentType: 'application/zip' });
+            .upload(storagePath, pkgFile, {
+              contentType: pkgFile.type || 'application/octet-stream',
+              upsert: true
+            });
           if (upErr) throw upErr;
 
           const { data: pubData } = supabaseClient.storage.from('packages').getPublicUrl(storagePath);
@@ -2459,7 +2466,10 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       } catch (err) {
         showToast(err.message || 'Could not publish creation.', 'amber');
       } finally {
-        submitBtn.disabled = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Publish Creation';
+        }
       }
     };
 
