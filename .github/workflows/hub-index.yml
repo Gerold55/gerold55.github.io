@@ -23,13 +23,13 @@ jobs:
         env:
           SUPABASE_URL: https://krlkhwezglktrrcawjpv.supabase.co
           SUPABASE_KEY: sb_publishable_Y7eed_EziJDhGwVZ9EhkWw_AnjjjSEH
-          SITE_URL: https://gerold55.github.io/
+          SITE_URL: https://www.blocksmithvoxel.org/
         run: python tools/build_hub_index.py --out index.json
       - name: Commit index.json if it changed (retries when someone pushed in the meantime)
         env:
           SUPABASE_URL: https://krlkhwezglktrrcawjpv.supabase.co
           SUPABASE_KEY: sb_publishable_Y7eed_EziJDhGwVZ9EhkWw_AnjjjSEH
-          SITE_URL: https://gerold55.github.io/
+          SITE_URL: https://www.blocksmithvoxel.org/
         run: |
           git config user.name "hub-index"; git config user.email "hub-index@users.noreply.github.com"
           for try in 1 2 3 4; do
