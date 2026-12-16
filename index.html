@@ -1730,15 +1730,23 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
       const tex = new THREE.CanvasTexture(texCanvas);
       tex.magFilter = THREE.NearestFilter;
       tex.minFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
       tex.needsUpdate = true;
       appState.threeRig.texture = tex;
 
-      const baseMat = new THREE.MeshLambertMaterial({ map: tex });
+      // Base skin layer must be completely opaque (no alphaTest) so transparent texture pixels never punch holes in limbs/torso
+      const baseMat = new THREE.MeshLambertMaterial({
+        map: tex,
+        transparent: false,
+        alphaTest: 0,
+        side: THREE.FrontSide
+      });
       const overlayMat = new THREE.MeshLambertMaterial({
         map: tex,
         transparent: true,
-        alphaTest: 0.05,
-        side: THREE.DoubleSide
+        alphaTest: 0.1,
+        side: THREE.DoubleSide,
+        depthWrite: false
       });
 
       const armW = appState.skinEditor.armModel === 'slim' ? 3 : 4;
