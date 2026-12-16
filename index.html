@@ -482,6 +482,27 @@
   </footer>
 
 
+  <!-- Creation details + reviews -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this)closeCreationDetail()">
+    <div class="voxel-panel rounded-3xl max-w-3xl w-full p-5 sm:p-6 space-y-5 my-4" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="detail-title" class="font-display text-2xl font-bold text-white break-words"></h3>
+          <p id="detail-meta" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <button onclick="closeCreationDetail()" aria-label="Close" class="text-slate-400 hover:text-white text-2xl font-bold leading-none">&times;</button>
+      </div>
+      <div id="detail-gallery"></div>
+      <div id="detail-body" class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words"></div>
+      <div id="detail-actions" class="flex flex-wrap items-center gap-2"></div>
+      <div class="border-t border-slatevoxel-800 pt-4 space-y-4">
+        <div class="flex items-center justify-between gap-2"><h4 class="font-display text-lg font-bold text-white">Reviews</h4><span id="detail-rating" class="text-xs text-slate-300"></span></div>
+        <div id="detail-review-form"></div>
+        <div id="detail-reviews" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Edit Creation Modal -->
   <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="voxel-panel rounded-3xl max-w-lg w-full p-6 space-y-4 my-6">
@@ -596,6 +617,7 @@
       hub: {
         category: 'all',
         items: [],
+        ratings: {},
         selectedItem: null
       },
       skinEditor: {
@@ -782,7 +804,16 @@
       return supabaseClient.storage.from('packages').getPublicUrl(value).data.publicUrl;
     }
 
+    async function fetchRatings() {
+      try {
+        const { data } = await supabaseClient.from('creation_ratings').select('*');
+        appState.hub.ratings = {};
+        (data || []).forEach(r => { appState.hub.ratings[r.creation_id] = { avg: Number(r.avg_rating), count: r.reviews }; });
+      } catch (e) { /* reviews.sql not run yet: no stars, everything else works */ }
+    }
+
     async function fetchSupabaseCreations() {
+      await fetchRatings();
       const { data } = await supabaseClient
         .from('creations')
         .select('*, profiles(username)')
@@ -1861,7 +1892,7 @@
 
       grid.innerHTML = filtered.map(item => {
         return `
-          <article class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <article onclick="openCreationDetail('${item.id}')" tabindex="0" onkeydown="if(event.key==='Enter')openCreationDetail('${item.id}')" class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4 cursor-pointer hover:border-prismcyan-500/60 transition">
             <div class="space-y-2">
               ${galleryHtml(item)}
               <div class="flex items-center justify-between gap-2">
@@ -1870,12 +1901,14 @@
               </div>
               <h3 class="font-display text-lg font-bold text-white">${escapeHtml(item.title)}</h3>
               <p class="text-xs text-slate-400">by <span class="text-slate-200 font-semibold">${escapeHtml(item.author)}</span></p>
-              <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.description || '')}</p>
+              ${starsHtml(item.id)}
+              <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(item.description || '')}</p>
+              <p class="text-[11px] text-prismcyan-300">Click for details, images and reviews</p>
             </div>
             <div class="pt-3 border-t border-slatevoxel-800 flex items-center justify-between gap-2">
               <span class="text-[11px] font-mono text-slate-500">${item.downloads || 0} downloads</span>
-              ${appState.user && item.author_id === appState.user.id ? `<button onclick="openEditCreation('${item.id}')" class="voxel-btn px-3 py-2 rounded-xl border border-prismcyan-500/50 text-prismcyan-300 font-bold text-xs">Edit</button>` : ''}
-              <a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="countDownload('${item.id}')" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
+              ${appState.user && item.author_id === appState.user.id ? `<button onclick="event.stopPropagation();openEditCreation('${item.id}')" class="voxel-btn px-3 py-2 rounded-xl border border-prismcyan-500/50 text-prismcyan-300 font-bold text-xs">Edit</button>` : ''}
+              <a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="event.stopPropagation();countDownload('${item.id}')" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
                 Download
               </a>
             </div>
@@ -1905,7 +1938,7 @@
           <div class="font-bold text-sm text-white">${escapeHtml(item.title)}</div>
           <p class="text-xs text-slate-400">${escapeHtml(item.description || '')}</p>
           ${galleryHtml(item)}
-          <button onclick="openEditCreation('${item.id}')" class="voxel-btn mt-1 px-3 py-1.5 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs">Edit / add images</button>
+          <div class="flex gap-2 mt-1"><button onclick="openCreationDetail('${item.id}')" class="voxel-btn px-3 py-1.5 rounded-lg border border-slatevoxel-700 text-slate-200 font-bold text-xs">View</button><button onclick="openEditCreation('${item.id}')" class="voxel-btn px-3 py-1.5 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs">Edit / add images</button></div>
         </div>
       `).join('');
     }
@@ -2138,6 +2171,129 @@
       appState.hub.items = appState.hub.items.filter(i => i.id !== item.id);
       closeEditModal(); renderHubItems(); renderUserPublishedCreations();
       showToast('Deleted.', 'success');
+    };
+
+
+    // =========================================================================
+    // DETAILS PAGE + REVIEWS
+    // =========================================================================
+    function starText(n) { n = Math.round(n); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+    function starsHtml(id) {
+      const r = appState.hub.ratings[id];
+      if (!r || !r.count) return `<p class="text-[11px] text-slate-500">No reviews yet</p>`;
+      return `<p class="text-xs text-amberforge-300" title="${r.avg} out of 5"><span aria-hidden="true">${starText(r.avg)}</span> <span class="text-slate-400">${r.avg.toFixed(1)} (${r.count})</span></p>`;
+    }
+
+    const detailState = { id: null, rating: 0, mine: null };
+
+    window.openCreationDetail = async function (id) {
+      const item = appState.hub.items.find(i => i.id === id);
+      if (!item) return;
+      detailState.id = id;
+      document.getElementById('detail-title').textContent = item.title;
+      document.getElementById('detail-meta').innerHTML =
+        `by <span class="text-slate-200 font-semibold">${escapeHtml(item.author)}</span> &bull; ${escapeHtml(item.category)}` +
+        (item.version ? ` &bull; v${escapeHtml(item.version)}` : '') + (item.license ? ` &bull; ${escapeHtml(item.license)}` : '') +
+        ` &bull; ${item.downloads || 0} downloads`;
+      document.getElementById('detail-body').textContent = item.description || 'No description yet.';
+      const own = appState.user && item.author_id === appState.user.id;
+      document.getElementById('detail-actions').innerHTML =
+        `<a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="countDownload('${item.id}')" class="voxel-btn px-5 py-2.5 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">Download</a>` +
+        (own ? `<button onclick="closeCreationDetail();openEditCreation('${item.id}')" class="voxel-btn px-4 py-2.5 rounded-xl border border-prismcyan-500/50 text-prismcyan-300 font-bold text-sm">Edit</button>` : '') +
+        (item.sha256 ? `<span class="text-[10px] font-mono text-slate-500 break-all" title="SHA-256 of the file">SHA-256 ${escapeHtml(item.sha256.slice(0, 16))}…</span>` : '');
+      renderDetailGallery(item, 0);
+      document.getElementById('detail-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      await loadReviews();
+    };
+
+    window.closeCreationDetail = function () {
+      document.getElementById('detail-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      detailState.id = null;
+    };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && detailState.id) closeCreationDetail(); });
+
+    function renderDetailGallery(item, index) {
+      const imgs = (item.images || []).filter(u => /^https:\/\//.test(u));
+      const box = document.getElementById('detail-gallery');
+      if (!imgs.length) { box.innerHTML = ''; return; }
+      const i = Math.max(0, Math.min(index, imgs.length - 1));
+      box.innerHTML = `<div class="space-y-2">
+        <img src="${escapeHtml(imgs[i])}" alt="${escapeHtml(item.title)} image ${i + 1} of ${imgs.length}" class="w-full max-h-[26rem] object-contain rounded-xl border border-slatevoxel-700 bg-slatevoxel-950" />
+        ${imgs.length > 1 ? `<div class="flex gap-2 overflow-x-auto pb-1">${imgs.map((u, k) => `<button type="button" onclick="detailImage(${k})" aria-label="Show image ${k + 1}" class="shrink-0 rounded-lg border ${k === i ? 'border-prismcyan-400' : 'border-slatevoxel-700'}"><img src="${escapeHtml(u)}" alt="" loading="lazy" class="h-16 w-24 object-cover rounded-lg" /></button>`).join('')}</div>` : ''}
+      </div>`;
+    }
+    window.detailImage = function (k) { const item = appState.hub.items.find(i => i.id === detailState.id); if (item) renderDetailGallery(item, k); };
+
+    async function loadReviews() {
+      const list = document.getElementById('detail-reviews');
+      list.innerHTML = '<p class="text-xs text-slate-500">Loading reviews…</p>';
+      const id = detailState.id;
+      let rows = [], failed = false;
+      try {
+        const { data, error } = await supabaseClient.from('reviews').select('id,user_id,rating,body,created_at,profiles(username)').eq('creation_id', id).order('created_at', { ascending: false });
+        if (error) throw error;
+        rows = data || [];
+      } catch (e) { failed = true; }
+      if (id !== detailState.id) return;                       // closed or switched while loading
+      if (failed) { list.innerHTML = '<p class="text-xs text-slate-500">Reviews are not switched on yet (the owner has to run supabase_reviews.sql).</p>'; document.getElementById('detail-review-form').innerHTML = ''; return; }
+      const count = rows.length, avg = count ? rows.reduce((a, r) => a + r.rating, 0) / count : 0;
+      appState.hub.ratings[id] = { avg: Math.round(avg * 100) / 100, count };
+      document.getElementById('detail-rating').innerHTML = count ? `<span class="text-amberforge-300" aria-hidden="true">${starText(avg)}</span> ${avg.toFixed(1)} from ${count} review${count === 1 ? '' : 's'}` : 'No reviews yet';
+      detailState.mine = appState.user ? rows.find(r => r.user_id === appState.user.id) || null : null;
+      list.innerHTML = rows.length ? rows.map(r => `<div class="rounded-xl bg-slatevoxel-950 border border-slatevoxel-800 p-3">
+          <div class="flex items-center justify-between gap-2 text-xs"><span class="font-bold text-slate-100">${escapeHtml(r.profiles?.username || 'Player')}</span><span class="text-amberforge-300" aria-label="${r.rating} out of 5">${starText(r.rating)}</span></div>
+          ${r.body ? `<p class="text-sm text-slate-300 mt-1 whitespace-pre-wrap break-words">${escapeHtml(r.body)}</p>` : ''}
+          <p class="text-[10px] text-slate-500 mt-1">${new Date(r.created_at).toLocaleDateString()}</p></div>`).join('') : '<p class="text-xs text-slate-500">Be the first to review this.</p>';
+      renderReviewForm();
+      renderHubItems();
+    }
+
+    function renderReviewForm() {
+      const box = document.getElementById('detail-review-form');
+      const item = appState.hub.items.find(i => i.id === detailState.id);
+      if (!appState.user) { box.innerHTML = `<p class="text-xs text-slate-400"><button class="underline text-prismcyan-300" onclick="closeCreationDetail();switchMainTab('account')">Sign in</button> to write a review.</p>`; return; }
+      if (item && item.author_id === appState.user.id) { box.innerHTML = `<p class="text-xs text-slate-500">You can't review your own creation.</p>`; return; }
+      const mine = detailState.mine;
+      detailState.rating = mine ? mine.rating : 0;
+      box.innerHTML = `<form onsubmit="submitReview(event)" class="space-y-2">
+        <div class="text-xs font-bold uppercase text-slate-400">${mine ? 'Your review' : 'Write a review'}</div>
+        <div id="review-stars" class="flex gap-1" role="radiogroup" aria-label="Rating"></div>
+        <textarea id="review-body" rows="3" maxlength="1000" placeholder="What did you think? (optional)" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white">${escapeHtml(mine ? mine.body : '')}</textarea>
+        <div class="flex gap-2"><button type="submit" id="review-submit" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">${mine ? 'Save review' : 'Post review'}</button>
+        ${mine ? `<button type="button" onclick="deleteMyReview()" class="voxel-btn px-4 py-2 rounded-xl border border-red-500/60 text-red-300 font-bold text-xs">Delete my review</button>` : ''}</div></form>`;
+      drawReviewStars();
+    }
+    function drawReviewStars() {
+      document.getElementById('review-stars').innerHTML = [1, 2, 3, 4, 5].map(n =>
+        `<button type="button" role="radio" aria-checked="${detailState.rating === n}" aria-label="${n} star${n > 1 ? 's' : ''}" onclick="pickStars(${n})" class="text-2xl leading-none ${n <= detailState.rating ? 'text-amberforge-300' : 'text-slate-600'} hover:text-amberforge-200">★</button>`).join('');
+    }
+    window.pickStars = function (n) { detailState.rating = n; drawReviewStars(); };
+
+    window.submitReview = async function (e) {
+      e.preventDefault();
+      if (!appState.user || !detailState.id) return;
+      if (!detailState.rating) { showToast('Pick 1 to 5 stars first.', 'amber'); return; }
+      const body = document.getElementById('review-body').value.trim();
+      const btn = document.getElementById('review-submit'); btn.disabled = true;
+      try {
+        await ensureUserProfileExists();
+        const q = detailState.mine
+          ? supabaseClient.from('reviews').update({ rating: detailState.rating, body }).eq('id', detailState.mine.id)
+          : supabaseClient.from('reviews').insert({ creation_id: detailState.id, user_id: appState.user.id, rating: detailState.rating, body });
+        const { error } = await q;
+        if (error) throw error;
+        showToast('Thanks for the review!', 'success');
+        await loadReviews();
+      } catch (err) { showToast(`Could not save the review (${err.message || err}).`, 'amber'); btn.disabled = false; }
+    };
+
+    window.deleteMyReview = async function () {
+      if (!detailState.mine || !confirm('Delete your review?')) return;
+      const { error } = await supabaseClient.from('reviews').delete().eq('id', detailState.mine.id);
+      if (error) { showToast(`Could not delete (${error.message}).`, 'amber'); return; }
+      detailState.mine = null; showToast('Review deleted.', 'success'); await loadReviews();
     };
 
     function escapeHtml(str) {
