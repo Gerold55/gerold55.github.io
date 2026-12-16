@@ -87,12 +87,32 @@ c3, sk3 = H.build([gone], BASE, getter, H.allowed_download, None, {"keepme": {"t
 check(len(c3) == 1 and c3[0]["title"] == "Old" and "KEPT" in sk3[0][1], "a failed download keeps the previous entry")
 c4, sk4 = H.build([gone], BASE, getter, H.allowed_download, None, {})
 check(c4 == [] and "could not download" in sk4[0][1], "with nothing to keep it is left out")
+# pictures: the website cover image becomes icons/<id>.png on the site and the entry's "icon"
+PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 20
+IMG = BASE + "/storage/v1/object/public/previews/u1/cover.png"
+files[IMG] = PNG
+files[BASE + "/storage/v1/object/public/previews/u1/c.webp"] = b"RIFFxxxxWEBP"
+check(H.image_kind(PNG) == "png" and H.image_kind(b"\xff\xd8\xff\xe0abc") == "jpg" and H.image_kind(b"GIF89a") is None and H.image_kind(b"RIFFxxxxWEBP") is None, "pictures are told apart by their bytes")
+ic = {}
+c5, _ = H.build([row(ST + "u1/a.bsmod", title="Cool", images=[IMG])], BASE, getter, H.allowed_download, None, None, "https://me.github.io/", ic)
+check(c5 and c5[0].get("icon") == "https://me.github.io/icons/cool_mod.png" and ic["cool_mod"][0] == PNG, "the cover picture becomes the entry's icon")
+ic2 = {}
+c6, _ = H.build([row(ST + "u1/a.bsmod", title="Cool", images=["https://evil.example/x.png", BASE + "/storage/v1/object/public/previews/u1/c.webp"])], BASE, getter, H.allowed_download, None, None, "https://me.github.io/", ic2)
+check(c6 and "icon" not in c6[0] and not ic2, "a picture from another host, or a WebP, is not used")
+c7, _ = H.build([row(ST + "u1/a.bsmod", title="Cool", images=[IMG])], BASE, getter, H.allowed_download)
+check(c7 and "icon" not in c7[0], "without --site no pictures are made")
+fold = os.path.join(tempfile.mkdtemp(), "icons")
+H.write_icons(fold, {"a": (PNG, "png"), "b": (b"\xff\xd8\xff0", "jpg")})
+H.write_icons(fold, {"a": (PNG, "png")})
+check(sorted(os.listdir(fold)) == ["a.png"], "pictures of things no longer listed are removed")
+H.write_icons(fold, {"a": None})
+check(sorted(os.listdir(fold)) == ["a.png"], "None keeps the picture already there")
 # the whole program, with a fake database
 out = os.path.join(tempfile.mkdtemp(), "index.json")
 H.fetch_rows = lambda base, key, getter=None: rows
 H.http_get = getter
 import io as _io
-H.build.__defaults__ = (getter, H.allowed_download, None, None)
+H.build.__defaults__ = (getter, H.allowed_download, None, None, "", None)
 REV = {'x': []}
 H.fetch_reviews = lambda base, key, getter=None: REV['x']
 rc = H.main(["--out", out, "--url", BASE, "--key", "k"])

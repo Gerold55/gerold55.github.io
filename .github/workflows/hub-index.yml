@@ -23,16 +23,18 @@ jobs:
         env:
           SUPABASE_URL: https://krlkhwezglktrrcawjpv.supabase.co
           SUPABASE_KEY: sb_publishable_Y7eed_EziJDhGwVZ9EhkWw_AnjjjSEH
+          SITE_URL: https://gerold55.github.io/
         run: python tools/build_hub_index.py --out index.json
       - name: Commit index.json if it changed (retries when someone pushed in the meantime)
         env:
           SUPABASE_URL: https://krlkhwezglktrrcawjpv.supabase.co
           SUPABASE_KEY: sb_publishable_Y7eed_EziJDhGwVZ9EhkWw_AnjjjSEH
+          SITE_URL: https://gerold55.github.io/
         run: |
           git config user.name "hub-index"; git config user.email "hub-index@users.noreply.github.com"
           for try in 1 2 3 4; do
-            if [ -z "$(git status --porcelain index.json)" ]; then echo "index.json unchanged"; exit 0; fi
-            git add index.json; git commit -m "Update index.json from the hub"
+            if [ -z "$(git status --porcelain index.json icons)" ]; then echo "index.json unchanged"; exit 0; fi
+            git add index.json icons; git commit -m "Update index.json from the hub"
             if git push; then exit 0; fi
             echo "push was rejected (the repo changed meanwhile): taking the newest files and building again, try $try"
             git fetch origin "$GITHUB_REF_NAME"

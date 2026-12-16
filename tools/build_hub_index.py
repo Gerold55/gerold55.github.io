@@ -32,7 +32,7 @@ def http_get(url, headers=None, limit=None):
 
 def fetch_rows(base, key, getter=http_get):
     q = urllib.parse.urlencode({
-        "select": "id,title,slug,category,pricing_model,package_url,sha256_hash,description,pkg_id,pkg_version,pkg_license,pkg_kind,created_at,profiles(username)",
+        "select": "id,title,slug,category,pricing_model,package_url,sha256_hash,description,pkg_id,pkg_version,pkg_license,pkg_kind,images,created_at,profiles(username)",
         "order": "created_at.desc", "limit": "1000"})
     data = getter(base.rstrip("/") + "/rest/v1/creations?" + q, {"apikey": key, "Authorization": "Bearer " + key})
     rows = json.loads(data)
@@ -70,6 +70,34 @@ def review_fields(rs, show=5):
                          "text": clean_text(r.get("body"), 200)} for r in rs[:show]]}
 
 
+MAX_IMAGE = 2 * 1024 * 1024
+
+
+def image_kind(data):
+    """'png' or 'jpg' by the file's own first bytes (never by its name), else None. (WebP is left to the website.)"""
+    if data[:8] == b"\x89PNG\r\n\x1a\n": return "png"
+    if data[:3] == b"\xff\xd8\xff": return "jpg"
+    return None
+
+
+def allowed_image(url, base):
+    u = urllib.parse.urlparse(url); b = urllib.parse.urlparse(base)
+    return u.scheme == "https" and u.hostname == b.hostname and u.path.startswith("/storage/v1/object/public/previews/")
+
+
+def cover_image(row, base, getter):
+    """the first picture the creator put on the website -> (bytes, 'png'|'jpg') or None. Never raises."""
+    for url in (row.get("images") or [])[:1]:
+        try:
+            if not isinstance(url, str) or not allowed_image(url, base): continue
+            data = getter(url, None, MAX_IMAGE)
+            kind = image_kind(data)
+            if kind: return data, kind
+        except Exception:
+            pass
+    return None
+
+
 def allowed_download(url, base):
     """Only package files from this project's own storage (or https hosts given with --allow-host for tests)."""
     u = urllib.parse.urlparse(url)
@@ -77,7 +105,7 @@ def allowed_download(url, base):
     return u.scheme == "https" and u.hostname == b.hostname and u.path.startswith("/storage/v1/object/public/packages/")
 
 
-def build(rows, base, getter=http_get, allow=allowed_download, reviews=None, previous=None):
+def build(rows, base, getter=http_get, allow=allowed_download, reviews=None, previous=None, site="", icons=None):
     content, skipped, seen = [], [], set()
     for row in rows:
         name = "%s (%s)" % (row.get("title") or "?", row.get("slug") or row.get("id"))
@@ -98,6 +126,7 @@ def build(rows, base, getter=http_get, allow=allowed_download, reviews=None, pre
             old = (previous or {}).get(row.get("pkg_id") or "")
             if old and old.get("id") not in seen:
                 seen.add(old["id"]); content.append(old)
+                if site and icons is not None and old.get("icon"): icons[old["id"]] = None      # (None: keep the picture file already there)
                 skipped.append((name, "could not download (%s): KEPT the entry from the last good list (its file: %s)" % (e, old.get("download", "?")))); continue
             skipped.append((name, "could not download: %s" % e)); continue
         sha = hashlib.sha256(data).hexdigest()
@@ -120,9 +149,32 @@ def build(rows, base, getter=http_get, allow=allowed_download, reviews=None, pre
         entry.update({"author": author[:60], "sha256": sha, "download": url,
                       "description": (row.get("description") or entry["description"])[:600]})
         entry.update(review_fields((reviews or {}).get(str(row.get("id")))))
+        # the picture in the game's card: the website cover image if there is one, else the package's own icon.png
+        pic = cover_image(row, base, getter) or ((icon, "png") if icon else None)
+        if pic and site and icons is not None:
+            icons[entry["id"]] = pic
+            entry["icon"] = site.rstrip("/") + "/icons/" + entry["id"] + "." + pic[1]
         content.append(entry)
     content.sort(key=lambda e: (e["type"], e["title"].lower()))
     return content, skipped
+
+
+def write_icons(folder, icons):
+    """icons/<id>.<png|jpg> next to index.json; pictures of things no longer listed are removed; unchanged files are not rewritten"""
+    os.makedirs(folder, exist_ok=True)
+    want = set()
+    for pid, pic in icons.items():
+        if pic is None:
+            want.update(f for f in os.listdir(folder) if f.rsplit(".", 1)[0] == pid); continue
+        data, kind = pic
+        name = pid + "." + kind
+        want.add(name)
+        path = os.path.join(folder, name)
+        if not (os.path.exists(path) and open(path, "rb").read() == data):
+            open(path, "wb").write(data)
+    for f in os.listdir(folder):
+        if f not in want and f.rsplit(".", 1)[-1] in ("png", "jpg"):
+            os.remove(os.path.join(folder, f))
 
 
 def main(argv=None):
@@ -130,6 +182,7 @@ def main(argv=None):
     ap.add_argument("--out", default="index.json")
     ap.add_argument("--url", default=os.environ.get("SUPABASE_URL", DEFAULT_URL))
     ap.add_argument("--key", default=os.environ.get("SUPABASE_KEY", ""))
+    ap.add_argument("--site", default=os.environ.get("SITE_URL", ""), help="the address of the site that serves index.json (e.g. https://gerold55.github.io/); enables pictures")
     a = ap.parse_args(argv)
     if not a.key:
         print("ERROR no key: pass --key or set SUPABASE_KEY (the project's PUBLISHABLE key, the one the website uses)"); return 1
@@ -143,7 +196,8 @@ def main(argv=None):
             if isinstance(e, dict) and e.get("id"): previous[e["id"]] = e
     except Exception:
         pass
-    content, skipped = build(rows, a.url, reviews=fetch_reviews(a.url, a.key), previous=previous)
+    icons = {}
+    content, skipped = build(rows, a.url, reviews=fetch_reviews(a.url, a.key), previous=previous, site=a.site, icons=icons)
     for name, why in skipped:
         print("SKIP  %s: %s" % (name, why))
     for e in content:
@@ -152,6 +206,9 @@ def main(argv=None):
     old = open(a.out, encoding="utf-8").read() if os.path.exists(a.out) else ""
     if old != text:
         open(a.out, "w", encoding="utf-8", newline="\n").write(text)
+ 
+    if a.site:
+        write_icons(os.path.join(os.path.dirname(os.path.abspath(a.out)), "icons"), icons)
     print("%d listed, %d skipped -> %s (%s)" % (len(content), len(skipped), a.out, "changed" if old != text else "unchanged"))
     return 0
 
