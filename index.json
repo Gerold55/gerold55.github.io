@@ -1,17 +1,4 @@
 {
   "format": 1,
-  "content": [
-    {
-      "type": "mod",
-      "id": "command_block",
-      "title": "Command Block",
-      "author": "Gerold55",
-      "version": "1.0.0",
-      "license": "LGPL-2.1-or-later",
-      "description": "Command blocks that run a small command language: set and fill blocks, summon swarms, give effects, teleport, change gravity, call down meteors and storms, throw players with a shockwave, and chain, repeat and test conditions with variables. For operators. Put it on the server and the players' games. Works with any game.",
-      "size": 90327,
-      "sha256": "791b7cc10ccc436de912d8ca6b5d23a681fc4a58f778528bbbc2811966f48fd4",
-      "download": "https://krlkhwezglktrrcawjpv.supabase.co/storage/v1/object/public/packages/dc09e281-c456-433c-b4cf-c81b3ad138d7/command-blocks-mxpqj4dq.bsmod"
-    }
-  ]
+  "content": []
 }
