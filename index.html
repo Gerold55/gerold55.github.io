@@ -237,23 +237,6 @@
         </div>
       </div>
 
-      <!-- Interactive API Snippet Explorer -->
-      <div class="voxel-panel rounded-2xl p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-display text-xl font-bold text-white">Engine Scripting &amp; C++ Integration</h2>
-            <p class="text-xs text-slate-400">Inspect live Lua node registration, declarative UI windows, and C++ OAuth skin sync.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="selectCodeTab('node')" data-codetab="node" class="code-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-prismcyan-500 text-slate-950">bs.register_node</button>
-            <button onclick="selectCodeTab('ui')" data-codetab="ui" class="code-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 border border-slatevoxel-700">bs.ui.window</button>
-            <button onclick="selectCodeTab('cpp')" data-codetab="cpp" class="code-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 border border-slatevoxel-700">blocksmith_auth.hpp</button>
-            <button onclick="copySnippet()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slatevoxel-800 hover:bg-slatevoxel-700 text-white border border-slatevoxel-600">Copy</button>
-          </div>
-        </div>
-        <pre id="engine-code-display" class="rounded-xl bg-slatevoxel-950 border border-slatevoxel-800 p-4 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed"></pre>
-      </div>
-
       <!-- SDK Downloads -->
       <div id="sdk-downloads" class="space-y-4">
         <h2 class="font-display text-2xl font-bold text-white">Download BlockSmith SDK (v0.4.2-alpha)</h2>
@@ -597,69 +580,6 @@
       BLOCKSMITH_CONFIG.SUPABASE_ANON_KEY
     );
 
-    const ENGINE_CODE_SNIPPETS = {
-      node: `-- mods/prism_stations/init.lua
-bs.register_node("prism_stations:infusion_cauldron", {
-  description = "Crystal Infusion Cauldron",
-  tiles = { "cauldron_top.png", "limestone_bottom.png", "limestone_bronze_side.png" },
-  drawtype = "mesh",
-  mesh = "models/infusion_cauldron.geo.json",
-  light_source = 11,
-  groups = { cracky = 2, resonant_station = 1 },
-  on_rightclick = function(pos, node, player, itemstack)
-    bs.ui.show_formspec(player:get_player_name(), "prism_stations:cauldron_ui", {
-      title = "Crystal Infusion Cauldron",
-      slots = 3,
-      allow_flask_decant = true
-    })
-  end
-})`,
-      ui: `-- mods/prism_stations/hud.lua
-local win = bs.ui.window({
-  id = "resonance_table_hud",
-  anchor = "center",
-  width = 420,
-  height = 280,
-  theme = "slate_bevel"
-})
-
-win:label({ text = "Deterministic Runic Attunement", color = "#38bdf8" })
-win:item_slot({ name = "base_gear", x = 48, y = 96 })
-win:item_slot({ name = "shard_socket_1", x = 160, y = 96 })
-win:button({
-  text = "Channel Resonance",
-  on_click = function(ctx)
-    bs.play_sound("prism_chime", { pos = ctx.pos, gain = 0.85 })
-  end
-})`,
-      cpp: `// include/blocksmith/net/blocksmith_auth.hpp (C++20)
-#pragma once
-#include <string>
-#include <filesystem>
-#include <curl/curl.h>
-
-namespace bs::net {
-struct PlayerSession {
-    std::string username;
-    std::string access_token;
-    std::string skin_url;
-    std::string arm_model = "classic";
-    bool cloak_enabled = false;
-};
-
-inline void launch_browser_login(uint16_t local_port = 49152) {
-    const std::string url =
-        "https://gerold55.github.io/BlockSmith/?engine_callback=http://127.0.0.1:"
-        + std::to_string(local_port) + "/auth";
-#if defined(_WIN32)
-    std::system(("start \"\" \"" + url + "\"").c_str());
-#else
-    std::system(("xdg-open \"" + url + "\" &").c_str());
-#endif
-}
-} // namespace bs::net`
-    };
-
     const appState = {
       activeTab: 'engine',
       authMode: 'login',
@@ -720,31 +640,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 220);
       }, 3800);
-    };
-
-    window.selectCodeTab = function (tabKey) {
-      const display = document.getElementById('engine-code-display');
-      if (display && ENGINE_CODE_SNIPPETS[tabKey]) {
-        display.textContent = ENGINE_CODE_SNIPPETS[tabKey];
-      }
-      document.querySelectorAll('.code-tab-btn').forEach(btn => {
-        const active = btn.dataset.codetab === tabKey;
-        btn.className = active
-          ? 'code-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-prismcyan-500 text-slate-950'
-          : 'code-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slatevoxel-850 text-slate-300 border border-slatevoxel-700';
-      });
-    };
-
-    window.copySnippet = function () {
-      const display = document.getElementById('engine-code-display');
-      if (!display) return;
-      const ta = document.createElement('textarea');
-      ta.value = display.textContent;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('Code snippet copied to clipboard.', 'success');
     };
 
     window.switchMainTab = function (tabName) {
@@ -2258,7 +2153,6 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
     // =========================================================================
     window.addEventListener('resize', resizeThreeSkinViewer);
     window.onload = async function () {
-      selectCodeTab('node');
       initThreeSkinViewer();
       setupSkinFileUploader();
       await syncFromSupabase();

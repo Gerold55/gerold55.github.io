@@ -19,3 +19,5 @@ What owners get
 After you replace a package file the in-game list updates on the next hub-index run (every 15 minutes, or Run workflow).
 Verified here: page script parses; browser test with a stubbed database (edit, image add, gif refused, save, title updated). 
 Not verified: the real Supabase project.
+
+v11b: the "Engine Scripting & C++ Integration" code-snippet panel (Lua / UI / C++ tabs) is removed from the Engine tab, with its script and button handlers.
