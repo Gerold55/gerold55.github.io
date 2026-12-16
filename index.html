@@ -499,6 +499,41 @@
   </footer>
 
 
+  <!-- Edit Creation Modal -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="voxel-panel rounded-3xl max-w-lg w-full p-6 space-y-4 my-6">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-white">Edit your creation</h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleEditCreation(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Title</label>
+          <input id="edit-title" type="text" required maxlength="64" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Description</label>
+          <textarea id="edit-desc" rows="5" maxlength="2000" class="w-full px-3.5 py-2 rounded-lg bg-slatevoxel-950 border border-slatevoxel-700 text-sm text-white"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Images (up to 6, PNG / JPG / WebP, 2 MB each)</label>
+          <div id="edit-images" class="grid grid-cols-3 gap-2 mb-2"></div>
+          <input id="edit-add-images" type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="onEditImagesChosen(this)" class="block w-full text-xs text-slate-300" />
+          <p class="text-[11px] text-slate-500 mt-1">The first image is the cover. Click an image's "Remove" to take it out; use "Cover" to move it first.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1">New version of the package (optional)</label>
+          <input id="edit-package" type="file" accept=".bsmod,.zip,.png" onchange="onEditPackageChosen(this)" class="block w-full text-xs text-slate-300" />
+          <div id="edit-check" class="mt-1.5 text-xs text-slate-400" aria-live="polite"></div>
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" id="edit-save-btn" class="voxel-btn flex-1 py-3 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-sm">Save changes</button>
+          <button type="button" onclick="deleteCreation()" class="voxel-btn px-4 py-3 rounded-xl border border-red-500/60 text-red-300 font-bold text-sm">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Publish Creation Modal -->
   <div id="publish-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="voxel-panel rounded-3xl max-w-lg w-full p-6 space-y-4">
@@ -870,6 +905,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           packageUrl: publicPackageUrl(row.package_url),
           sha256: row.sha256_hash,
           downloads: row.downloads || 0,
+          images: Array.isArray(row.images) ? row.images : [],
           description: row.description || `A BlockSmith ${row.category} package (SHA-256 ${row.sha256_hash ? row.sha256_hash.slice(0, 12) : '?'}).`
         }));
       }
@@ -1932,6 +1968,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
         return `
           <article class="voxel-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-2">
+              ${galleryHtml(item)}
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2 py-0.5 rounded bg-slatevoxel-850 border border-slatevoxel-700 text-[10px] font-mono uppercase text-prismcyan-300">${escapeHtml(item.category)}</span>
                 <span class="px-2 py-0.5 rounded bg-amberforge-500/15 border border-amberforge-500/40 text-[10px] font-mono font-bold text-amberforge-300">${escapeHtml(item.license || 'Free')}${item.version ? ' &bull; v' + escapeHtml(item.version) : ''}</span>
@@ -1942,6 +1979,7 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
             </div>
             <div class="pt-3 border-t border-slatevoxel-800 flex items-center justify-between gap-2">
               <span class="text-[11px] font-mono text-slate-500">${item.downloads || 0} downloads</span>
+              ${appState.user && item.author_id === appState.user.id ? `<button onclick="openEditCreation('${item.id}')" class="voxel-btn px-3 py-2 rounded-xl border border-prismcyan-500/50 text-prismcyan-300 font-bold text-xs">Edit</button>` : ''}
               <a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="countDownload('${item.id}')" class="voxel-btn px-4 py-2 rounded-xl bg-amberforge-500 hover:bg-amberforge-400 text-slate-950 font-extrabold text-xs">
                 Download
               </a>
@@ -1971,6 +2009,8 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           <div class="text-[10px] font-mono uppercase text-amberforge-400">${escapeHtml(item.category)} &bull; ${item.downloads || 0} downloads</div>
           <div class="font-bold text-sm text-white">${escapeHtml(item.title)}</div>
           <p class="text-xs text-slate-400">${escapeHtml(item.description || '')}</p>
+          ${galleryHtml(item)}
+          <button onclick="openEditCreation('${item.id}')" class="voxel-btn mt-1 px-3 py-1.5 rounded-lg bg-prismcyan-500 text-slate-950 font-bold text-xs">Edit / add images</button>
         </div>
       `).join('');
     }
@@ -2085,6 +2125,124 @@ inline void launch_browser_login(uint16_t local_port = 49152) {
           submitBtn.textContent = 'Publish Creation';
         }
       }
+    };
+
+
+    // =========================================================================
+    // EDIT CREATIONS: text, new package version, screenshots, delete
+    // =========================================================================
+    function galleryHtml(item) {
+      const imgs = (item.images || []).filter(u => /^https:\/\//.test(u));
+      if (!imgs.length) return '';
+      const thumbs = imgs.slice(1, 4).map(u => `<img src="${escapeHtml(u)}" alt="" loading="lazy" class="h-12 w-full object-cover rounded border border-slatevoxel-700" />`).join('');
+      return `<div class="space-y-1.5"><img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(item.title)} preview" loading="lazy" class="w-full h-36 object-cover rounded-lg border border-slatevoxel-700" />${thumbs ? `<div class="grid grid-cols-3 gap-1.5">${thumbs}</div>` : ''}</div>`;
+    }
+
+    const editState = { id: null, list: [], pkg: null, pkgMeta: null };   // list: {url} already uploaded, or {file} chosen
+    const IMAGE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+
+    window.openEditCreation = function (id) {
+      const item = appState.hub.items.find(i => i.id === id);
+      if (!item || !appState.user || item.author_id !== appState.user.id) return;
+      editState.id = id; editState.list = (item.images || []).map(u => ({ url: u })); editState.pkg = null; editState.pkgMeta = null;
+      document.getElementById('edit-title').value = item.title;
+      document.getElementById('edit-desc').value = item.description || '';
+      document.getElementById('edit-package').value = '';
+      document.getElementById('edit-add-images').value = '';
+      document.getElementById('edit-check').textContent = '';
+      renderEditImages();
+      document.getElementById('edit-modal').classList.remove('hidden');
+    };
+    window.closeEditModal = function () { document.getElementById('edit-modal').classList.add('hidden'); };
+
+    // one list: items are {url} (already uploaded) or {file} (chosen, uploaded on Save)
+    function renderEditImages() {
+      document.getElementById('edit-images').innerHTML = editState.list.map((it, i) => {
+        const src = it.url || URL.createObjectURL(it.file);
+        return `<div class="space-y-1"><img src="${escapeHtml(src)}" alt="" class="h-20 w-full object-cover rounded border border-slatevoxel-700" />
+          <div class="flex gap-1"><button type="button" onclick="editImageCover(${i})" class="flex-1 text-[10px] text-prismcyan-300 border border-slatevoxel-700 rounded">${i === 0 ? 'Cover' : 'Make cover'}</button>
+          <button type="button" onclick="editImageRemove(${i})" class="flex-1 text-[10px] text-red-300 border border-slatevoxel-700 rounded">Remove</button></div></div>`;
+      }).join('');
+    }
+    window.editImageRemove = function (i) { editState.list.splice(i, 1); renderEditImages(); };
+    window.editImageCover = function (i) { const [x] = editState.list.splice(i, 1); editState.list.unshift(x); renderEditImages(); };
+    window.onEditImagesChosen = function (input) {
+      for (const f of Array.from(input.files || [])) {
+        if (!IMAGE_TYPES[f.type]) { showToast(`"${f.name}" is not a PNG, JPG or WebP image.`, 'amber'); continue; }
+        if (f.size > 2097152) { showToast(`"${f.name}" is over 2 MB.`, 'amber'); continue; }
+        if (editState.list.length >= 6) { showToast('A creation can have up to 6 images.', 'amber'); break; }
+        editState.list.push({ file: f });
+      }
+      input.value = '';
+      renderEditImages();
+    };
+
+    window.onEditPackageChosen = async function (input) {
+      const box = document.getElementById('edit-check');
+      editState.pkg = null; editState.pkgMeta = null;
+      const f = input.files && input.files[0];
+      if (!f) { box.textContent = ''; return; }
+      const item = appState.hub.items.find(i => i.id === editState.id);
+      try {
+        if (f.size > 52428800) throw new Error('File exceeds the 50 MB package limit.');
+        editState.pkgMeta = await requirePackageOk(f, item.category);
+        editState.pkg = f;
+        box.textContent = 'Package looks fine' + (editState.pkgMeta ? ` (${editState.pkgMeta.id} ${editState.pkgMeta.version})` : '') + '. It replaces the old file when you save.';
+      } catch (err) { box.textContent = err.message || String(err); input.value = ''; }
+    };
+
+    window.handleEditCreation = async function (e) {
+      e.preventDefault();
+      const item = appState.hub.items.find(i => i.id === editState.id);
+      if (!item || !appState.user) return;
+      const btn = document.getElementById('edit-save-btn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const uid = appState.user.id;
+        const patch = { title: document.getElementById('edit-title').value.trim(), description: document.getElementById('edit-desc').value.trim() };
+        if (!patch.title) throw new Error('The title cannot be empty.');
+        // new screenshots
+        const urls = [];
+        for (const it of editState.list) {
+          if (it.url) { urls.push(it.url); continue; }
+          const f = it.file;
+          const path = `${uid}/${item.id}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.${IMAGE_TYPES[f.type]}`;
+          const { error } = await supabaseClient.storage.from('previews').upload(path, f, { contentType: f.type });
+          if (error) throw new Error(`Image upload failed (${error.message}). Has supabase_edit.sql been run?`);
+          urls.push(supabaseClient.storage.from('previews').getPublicUrl(path).data.publicUrl);
+        }
+        patch.images = urls;
+        // new package version
+        let sha = null, packageUrl = null;
+        if (editState.pkg) {
+          sha = await computeFileSha256(editState.pkg);
+          const ext = (editState.pkg.name.split('.').pop() || 'bsmod').toLowerCase();
+          const path = `${uid}/${item.slug}-${Date.now().toString(36)}.${ext}`;
+          const { error } = await supabaseClient.storage.from('packages').upload(path, editState.pkg, { upsert: true });
+          if (error) throw new Error(`Package upload failed (${error.message}).`);
+          packageUrl = supabaseClient.storage.from('packages').getPublicUrl(path).data.publicUrl;
+          patch.package_url = packageUrl; patch.sha256_hash = sha;
+          if (editState.pkgMeta) Object.assign(patch, { pkg_id: editState.pkgMeta.id, pkg_version: editState.pkgMeta.version, pkg_license: editState.pkgMeta.license, pkg_kind: editState.pkgMeta.kind });
+        }
+        const { error: upErr } = await supabaseClient.from('creations').update(patch).eq('id', item.id);
+        if (upErr) throw new Error(`Saving failed (${upErr.message}). Has supabase_edit.sql been run?`);
+        item.title = patch.title; item.description = patch.description; item.images = urls;
+        if (packageUrl) { item.packageUrl = packageUrl; item.sha256 = sha; if (editState.pkgMeta) { item.version = editState.pkgMeta.version; item.license = editState.pkgMeta.license; } }
+        closeEditModal(); renderHubItems(); renderUserPublishedCreations();
+        showToast('Saved.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Could not save.', 'amber');
+      } finally { btn.disabled = false; btn.textContent = 'Save changes'; }
+    };
+
+    window.deleteCreation = async function () {
+      const item = appState.hub.items.find(i => i.id === editState.id);
+      if (!item || !confirm(`Delete "${item.title}" for good? Its page and download disappear.`)) return;
+      const { error } = await supabaseClient.from('creations').delete().eq('id', item.id);
+      if (error) { showToast(`Could not delete (${error.message}).`, 'amber'); return; }
+      appState.hub.items = appState.hub.items.filter(i => i.id !== item.id);
+      closeEditModal(); renderHubItems(); renderUserPublishedCreations();
+      showToast('Deleted.', 'success');
     };
 
     function escapeHtml(str) {
