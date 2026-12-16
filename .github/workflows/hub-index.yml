@@ -1,0 +1,32 @@
+# Keeps index.json (the list the BlockSmith game reads) in step with the Fair Creation Hub database.
+# Runs every 15 minutes, when you press "Run workflow", and when tools or this file change. It commits index.json only when it changed.
+# Needs: Settings > Actions > General > Workflow permissions: "Read and write permissions".
+# The key below is the PUBLISHABLE key (the same one the website ships to every browser). Never put a service-role key here.
+name: hub-index
+on:
+  schedule: [{ cron: "*/15 * * * *" }]
+  workflow_dispatch:
+  push: { paths: ["tools/**", ".github/workflows/hub-index.yml"] }
+permissions:
+  contents: write
+concurrency: { group: hub-index, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Test the builder
+        run: python tests/test_build_hub_index.py
+      - name: Build index.json from the database
+        env:
+          SUPABASE_URL: https://krlkhwezglktrrcawjpv.supabase.co
+          SUPABASE_KEY: sb_publishable_Y7eed_EziJDhGwVZ9EhkWw_AnjjjSEH
+        run: python tools/build_hub_index.py --out index.json
+      - name: Commit index.json if it changed
+        run: |
+          if [ -n "$(git status --porcelain index.json)" ]; then
+            git config user.name "hub-index"; git config user.email "hub-index@users.noreply.github.com"
+            git add index.json; git commit -m "Update index.json from the hub"; git push
+          fi
