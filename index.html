@@ -953,10 +953,38 @@
       await supabaseClient.auth.signOut(); appState.user = null; updateAccountUI(); showToast('Signed out.', 'info');
     };
 
+    let accountMenuOpen = false;
+
+    window.toggleAccountMenu = function (event) {
+      if (event) event.stopPropagation();
+      accountMenuOpen = !accountMenuOpen;
+      const menu = document.getElementById('account-menu-dropdown');
+      const btn = document.getElementById('account-menu-btn');
+      if (menu) menu.classList.toggle('hidden', !accountMenuOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(accountMenuOpen));
+    };
+
+    window.closeAccountMenu = function () {
+      accountMenuOpen = false;
+      const menu = document.getElementById('account-menu-dropdown');
+      const btn = document.getElementById('account-menu-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#account-pill-area')) closeAccountMenu();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAccountMenu();
+    });
+
     function updateAccountUI() {
       const pillArea = document.getElementById('account-pill-area');
       const loggedOutView = document.getElementById('account-logged-out-view');
       const loggedInView = document.getElementById('account-logged-in-view');
+      closeAccountMenu();
       if (!appState.user) {
         if (pillArea) pillArea.innerHTML = `<button onclick="switchMainTab('account')" class="bs-btn-dark px-3 py-1.5 font-mono text-[11px] uppercase">Sign In</button>`;
         loggedOutView?.classList.remove('hidden'); loggedInView?.classList.add('hidden'); return;
@@ -964,11 +992,42 @@
       const displayName = appState.profile.username || appState.user.email.split('@')[0];
       if (pillArea) {
         pillArea.innerHTML = `
-          <button onclick="switchMainTab('account')" class="bs-btn-dark px-3 py-1.5 font-mono text-[11px] uppercase flex items-center gap-1.5">
-            <span class="w-2 h-2 bg-voxel-400"></span>
-            <span class="max-w-[90px] truncate">${escapeHtml(displayName)}</span>
-          </button>
-          <button type="button" onclick="handleLogout()" class="bs-btn-dark px-2 py-1.5 font-mono text-[11px] uppercase text-rose-300">Out</button>`;
+          <div class="relative">
+            <button
+              type="button"
+              id="account-menu-btn"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              onclick="toggleAccountMenu(event)"
+              class="bs-btn-dark px-3 py-1.5 font-mono text-[11px] uppercase flex items-center gap-1.5"
+            >
+              <span class="w-2 h-2 bg-voxel-400"></span>
+              <span class="max-w-[110px] truncate">${escapeHtml(displayName)}</span>
+              <span class="text-[9px] text-slate-400">&#9662;</span>
+            </button>
+            <div
+              id="account-menu-dropdown"
+              role="menu"
+              class="hidden absolute right-0 mt-1.5 w-40 bg-obsidian-950 border border-obsidian-700 shadow-2xl z-50 py-1 font-mono text-[11px] uppercase"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onclick="closeAccountMenu(); switchMainTab('account');"
+                class="w-full text-left px-3.5 py-2 text-slate-200 hover:bg-obsidian-850 hover:text-gold-400 transition"
+              >
+                Profile
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onclick="closeAccountMenu(); handleLogout();"
+                class="w-full text-left px-3.5 py-2 text-rose-300 hover:bg-obsidian-850 transition border-t border-obsidian-800"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>`;
       }
       loggedOutView?.classList.add('hidden'); loggedInView?.classList.remove('hidden');
       document.getElementById('account-avatar-initials').textContent = displayName.slice(0, 2).toUpperCase();
