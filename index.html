@@ -1297,6 +1297,11 @@
     function renderReviewForm() {
       const box = document.getElementById('detail-review-form');
       if (!appState.user) { box.innerHTML = `<p class="text-xs text-slate-400">Sign in to review.</p>`; return; }
+      const item = appState.hub.items.find(i => i.id === detailState.id);
+      if (item && item.author_id === appState.user.id) {
+        box.innerHTML = `<p class="text-xs text-slate-400">You cannot review your own creation.</p>`;
+        return;
+      }
       detailState.rating = detailState.mine ? detailState.mine.rating : 0;
       box.innerHTML = `<form onsubmit="submitReview(event)" class="space-y-2"><div id="review-stars" class="flex gap-1"></div><textarea id="review-body" rows="2" class="w-full px-3 py-2 bg-obsidian-950 border border-obsidian-700 text-xs text-white">${escapeHtml(detailState.mine ? detailState.mine.body : '')}</textarea><button type="submit" class="bs-btn-gold px-4 py-1.5 font-mono text-xs uppercase">Save Review</button></form>`;
       drawReviewStars();
@@ -1304,6 +1309,11 @@
     function drawReviewStars() { document.getElementById('review-stars').innerHTML = [1,2,3,4,5].map(n => `<button type="button" onclick="detailState.rating=${n};drawReviewStars()" class="text-xl ${n <= detailState.rating ? 'text-gold-400' : 'text-slate-600'}">★</button>`).join(''); }
     window.submitReview = async function (e) {
       e.preventDefault(); if (!appState.user || !detailState.id || !detailState.rating) return;
+      const item = appState.hub.items.find(i => i.id === detailState.id);
+      if (item && item.author_id === appState.user.id) {
+        showToast('You cannot review your own creation.', 'amber');
+        return;
+      }
       const body = document.getElementById('review-body').value.trim();
       const q = detailState.mine ? supabaseClient.from('reviews').update({ rating: detailState.rating, body }).eq('id', detailState.mine.id) : supabaseClient.from('reviews').insert({ creation_id: detailState.id, user_id: appState.user.id, rating: detailState.rating, body });
       await q; showToast('Review saved.', 'success'); await loadReviews();
