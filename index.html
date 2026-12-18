@@ -576,6 +576,10 @@
       <form onsubmit="handleEditCreation(event)" class="min-h-0 overflow-y-auto p-5 space-y-3.5">
         <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Title</label><input id="edit-title" type="text" required maxlength="64" class="w-full px-3.5 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white" /></div>
         <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Status</label><select id="edit-status" class="w-full px-3 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white"><option value="complete">Complete</option><option value="beta">Beta</option><option value="wip">Work in progress</option></select></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">GitHub Repo URL</label><input id="edit-repo-url" type="url" placeholder="https://github.com/user/repo" class="w-full px-3 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white" /></div>
+          <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Release Tag</label><input id="edit-release-tag" type="text" maxlength="32" placeholder="v1.0.0" class="w-full px-3 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white" /></div>
+        </div>
         <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Description</label><textarea id="edit-desc" rows="4" maxlength="2000" class="w-full px-3.5 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white"></textarea></div>
         <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Images (up to 6)</label><div id="edit-images" class="grid grid-cols-3 gap-2 mb-2"></div><input id="edit-add-images" type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="onEditImagesChosen(this)" class="block w-full text-xs text-slate-300" /></div>
         <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">New package (optional)</label><input id="edit-package" type="file" accept=".bsmod,.zip,.png" onchange="onEditPackageChosen(this)" class="block w-full text-xs text-slate-300" /><div id="edit-check" class="mt-1 text-xs text-slate-400"></div></div>
@@ -609,6 +613,15 @@
           <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">License</label><p class="px-3 py-2 bg-obsidian-950 border border-obsidian-700 text-[11px] text-slate-300">Read from .conf. Free.</p></div>
         </div>
         <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Package (.bsmod / .png)</label><input id="pub-package-file" type="file" onchange="onPackageChosen(this)" accept=".bsmod,.zip,.bspack,.bsm,.png,application/zip,application/octet-stream" class="w-full text-xs text-slate-300" /><div id="pub-check" class="mt-1 text-xs text-slate-400"></div></div>
+        <div>
+          <label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Preview Images (up to 6, PNG/JPG/WebP, max 2 MB each)</label>
+          <input id="pub-images" type="file" multiple accept="image/png,image/jpeg,image/webp" onchange="onPublishImagesChosen(this)" class="block w-full text-xs text-slate-300" />
+          <div id="pub-images-preview" class="grid grid-cols-3 gap-2 mt-2"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2"><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">GitHub Repository (for updates)</label><input id="pub-repo-url" type="url" placeholder="https://github.com/user/repo" class="w-full px-3 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white" /></div>
+          <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Release Tag</label><input id="pub-release-tag" type="text" maxlength="32" placeholder="v1.0.0" class="w-full px-3 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white" /></div>
+        </div>
         <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Status</label><select id="pub-status" class="w-full px-3 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white"><option value="complete">Complete</option><option value="beta">Beta</option><option value="wip">Work in progress</option></select></div>
         <div><label class="block font-mono text-[10px] font-bold uppercase text-slate-400 mb-1">Description</label><textarea id="pub-desc" rows="3" required maxlength="220" class="w-full px-3.5 py-2 bg-obsidian-950 border border-obsidian-700 text-sm text-white"></textarea></div>
         <button type="submit" id="pub-submit-btn" class="bs-btn-gold w-full py-3 font-mono text-xs uppercase">Publish Creation</button>
@@ -646,6 +659,15 @@
 
     function isSafeUrl(u) {
       return typeof u === 'string' && /^https?:\/\//i.test(u.trim());
+    }
+
+    function normalizeGitHubUrl(u) {
+      const trimmed = String(u || '').trim();
+      if (!trimmed) return '';
+      if (!/^https:\/\/(www\.)?github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/i.test(trimmed)) {
+        return null;
+      }
+      return trimmed.replace(/\/+$/, '');
     }
 
     const SCENE_ART = {
@@ -938,6 +960,7 @@
           id: row.id, author_id: row.author_id, title: row.title, slug: row.slug,
           author: row.profiles?.username || 'Creator', author_avatar: row.profiles?.avatar_url || '',
           category: row.category, license: row.pkg_license || '', version: row.pkg_version || '',
+          repo_url: row.repo_url || '', release_tag: row.release_tag || '',
           packageUrl: publicPackageUrl(row.package_url), sha256: row.sha256_hash,
           downloads: row.downloads || 0, images: Array.isArray(row.images) ? row.images : [],
           status: STATUS_INFO[row.status] ? row.status : 'complete',
@@ -1224,7 +1247,7 @@
       if (!mine.length) { grid.innerHTML = `<p class="col-span-full text-xs text-slate-500">You haven't published any creations yet.</p>`; return; }
       grid.innerHTML = mine.map(item => `
         <div class="bs-card p-4 space-y-2">
-          <div class="font-mono text-[10px] uppercase text-gold-400">${escapeHtml(item.category)} &bull; ${item.downloads || 0} DL</div>
+          <div class="font-mono text-[10px] uppercase text-gold-400">${escapeHtml(item.category)}${item.release_tag ? ` &bull; ${escapeHtml(item.release_tag)}` : ''} &bull; ${item.downloads || 0} DL</div>
           <div class="font-display font-bold text-base text-white uppercase">${escapeHtml(item.title)}</div>
           <p class="text-xs text-slate-400">${escapeHtml(item.description || '')}</p>
           <div class="flex gap-2 pt-1">
@@ -1234,11 +1257,48 @@
         </div>`).join('');
     }
 
+    const IMAGE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+    const pubState = { images: [] };
+
+    function clearPublishImages() {
+      pubState.images.forEach(it => { if (it.objectUrl) URL.revokeObjectURL(it.objectUrl); });
+      pubState.images = [];
+      const box = document.getElementById('pub-images-preview');
+      if (box) box.innerHTML = '';
+    }
+
+    function renderPublishImages() {
+      const box = document.getElementById('pub-images-preview');
+      if (!box) return;
+      box.innerHTML = pubState.images.map((it, i) => {
+        const src = it.objectUrl || (it.objectUrl = URL.createObjectURL(it.file));
+        return `<div class="space-y-1"><img src="${escapeHtml(src)}" alt="" class="h-16 w-full object-cover border border-obsidian-700" /><button type="button" onclick="removePublishImage(${i})" class="w-full text-[10px] text-red-300 border border-obsidian-700 py-0.5">Remove</button></div>`;
+      }).join('');
+    }
+
+    window.removePublishImage = function (i) {
+      const removed = pubState.images.splice(i, 1)[0];
+      if (removed && removed.objectUrl) URL.revokeObjectURL(removed.objectUrl);
+      renderPublishImages();
+    };
+
+    window.onPublishImagesChosen = function (input) {
+      for (const f of Array.from(input.files || [])) {
+        if (!IMAGE_TYPES[f.type] || f.size > 2097152 || pubState.images.length >= 6) continue;
+        pubState.images.push({ file: f });
+      }
+      input.value = '';
+      renderPublishImages();
+    };
+
     window.openPublishModal = function () {
       if (!appState.user) { showToast('Sign in to publish creations.', 'amber'); switchMainTab('account'); return; }
       document.getElementById('publish-modal').classList.remove('hidden');
     };
-    window.closePublishModal = function () { document.getElementById('publish-modal').classList.add('hidden'); };
+    window.closePublishModal = function () {
+      clearPublishImages();
+      document.getElementById('publish-modal').classList.add('hidden');
+    };
 
     async function verifyPublicFile(url, what) {
       try {
@@ -1264,6 +1324,10 @@
       const category = document.getElementById('pub-category').value;
       const description = document.getElementById('pub-desc').value.trim();
       const status = STATUS_INFO[document.getElementById('pub-status')?.value] ? document.getElementById('pub-status').value : 'complete';
+      const rawRepo = document.getElementById('pub-repo-url')?.value || '';
+      const repoUrl = normalizeGitHubUrl(rawRepo);
+      if (repoUrl === null) { showToast('GitHub repo URL must be a github.com/owner/repo link.', 'amber'); return; }
+      const releaseTag = (document.getElementById('pub-release-tag')?.value || '').trim();
       const pkgFile = document.getElementById('pub-package-file')?.files?.[0] || null;
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString(36);
       const submitBtn = document.getElementById('pub-submit-btn');
@@ -1280,9 +1344,22 @@
         if (upErr) throw new Error(`Storage upload failed (${upErr.message}).`);
         const packageUrl = supabaseClient.storage.from('packages').getPublicUrl(storagePath).data.publicUrl;
         await verifyPublicFile(packageUrl, 'Your package file');
+
+        const imageUrls = [];
+        for (let i = 0; i < pubState.images.length; i++) {
+          const it = pubState.images[i];
+          const imgPath = `${appState.user.id}/${slug}-${i}.${IMAGE_TYPES[it.file.type]}`;
+          const { error: imgErr } = await supabaseClient.storage.from('previews').upload(imgPath, it.file, { contentType: it.file.type });
+          if (imgErr) throw new Error(`Preview upload failed (${imgErr.message}).`);
+          imageUrls.push(supabaseClient.storage.from('previews').getPublicUrl(imgPath).data.publicUrl);
+        }
+
         const { data: inserted, error: insErr } = await supabaseClient.from('creations').insert({
           author_id: appState.user.id, title, slug, category, pricing_model: 'free', price_cents: 0,
           package_url: packageUrl, sha256_hash: sha256Hash, description, status,
+          images: imageUrls,
+          repo_url: repoUrl || null,
+          release_tag: releaseTag || null,
           ...(pkgMeta ? { pkg_id: pkgMeta.id, pkg_version: pkgMeta.version, pkg_license: pkgMeta.license, pkg_kind: pkgMeta.kind } : {})
         }).select().single();
         if (insErr) throw new Error(`Database insert failed (${insErr.message}).`);
@@ -1290,7 +1367,8 @@
           id: inserted.id, author_id: appState.user.id, title, slug,
           author: appState.profile.username || 'Creator', author_avatar: appState.profile.avatar_url || '',
           category, license: pkgMeta ? pkgMeta.license : '', version: pkgMeta ? pkgMeta.version : '',
-          packageUrl, sha256: sha256Hash, downloads: 0, images: [], status, description
+          repo_url: repoUrl || '', release_tag: releaseTag || '',
+          packageUrl, sha256: sha256Hash, downloads: 0, images: imageUrls, status, description
         });
         closePublishModal(); e.target.reset(); renderHubItems(); renderPlayWorlds(); renderLiveCounts(); renderUserPublishedCreations();
         showToast(`Published "${title}".`, 'success');
@@ -1299,7 +1377,6 @@
     };
 
     const editState = { id: null, list: [], pkg: null, pkgMeta: null };
-    const IMAGE_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
     window.openEditCreation = function (id) {
       const item = appState.hub.items.find(i => i.id === id);
       if (!item || !appState.user || item.author_id !== appState.user.id) return;
@@ -1307,6 +1384,8 @@
       document.getElementById('edit-title').value = item.title;
       document.getElementById('edit-desc').value = item.description || '';
       document.getElementById('edit-status').value = item.status || 'complete';
+      document.getElementById('edit-repo-url').value = item.repo_url || '';
+      document.getElementById('edit-release-tag').value = item.release_tag || '';
       renderEditImages();
       document.getElementById('edit-modal').classList.remove('hidden');
     };
@@ -1343,10 +1422,20 @@
       e.preventDefault();
       const item = appState.hub.items.find(i => i.id === editState.id);
       if (!item || !appState.user) return;
+      const rawRepo = document.getElementById('edit-repo-url')?.value || '';
+      const repoUrl = normalizeGitHubUrl(rawRepo);
+      if (repoUrl === null) { showToast('GitHub repo URL must be a github.com/owner/repo link.', 'amber'); return; }
+      const releaseTag = (document.getElementById('edit-release-tag')?.value || '').trim();
       const btn = document.getElementById('edit-save-btn'); btn.disabled = true;
       try {
         const uid = appState.user.id;
-        const patch = { title: document.getElementById('edit-title').value.trim(), description: document.getElementById('edit-desc').value.trim(), status: document.getElementById('edit-status').value };
+        const patch = {
+          title: document.getElementById('edit-title').value.trim(),
+          description: document.getElementById('edit-desc').value.trim(),
+          status: document.getElementById('edit-status').value,
+          repo_url: repoUrl || null,
+          release_tag: releaseTag || null
+        };
         const urls = [];
         for (const it of editState.list) {
           if (it.url) { urls.push(it.url); continue; }
@@ -1358,7 +1447,7 @@
         patch.images = urls;
         const { error: upErr } = await supabaseClient.from('creations').update(patch).eq('id', item.id);
         if (upErr) throw upErr;
-        Object.assign(item, patch);
+        Object.assign(item, patch, { repo_url: repoUrl || '', release_tag: releaseTag || '' });
         closeEditModal(); renderHubItems(); renderPlayWorlds(); renderUserPublishedCreations(); showToast('Saved.', 'success');
       } catch (err) { showToast(err.message || 'Could not save.', 'amber'); }
       finally { btn.disabled = false; }
@@ -1381,11 +1470,16 @@
       if (!item) return;
       detailState.id = id;
       document.getElementById('detail-title').textContent = item.title;
-      document.getElementById('detail-meta').textContent = `by ${item.author} · ${item.category} · ${item.downloads || 0} DL`;
+      document.getElementById('detail-meta').textContent = `by ${item.author} · ${item.category}${item.release_tag ? ` · ${item.release_tag}` : ''} · ${item.downloads || 0} DL`;
       document.getElementById('detail-body').textContent = item.description || '';
-      document.getElementById('detail-actions').innerHTML = `<a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="countDownload('${item.id}')" class="bs-btn-gold px-5 py-2 font-mono text-xs uppercase">Download</a>`;
+      const repoBtn = normalizeGitHubUrl(item.repo_url)
+        ? `<a href="${escapeHtml(normalizeGitHubUrl(item.repo_url))}" target="_blank" rel="noopener noreferrer" class="bs-btn-dark px-4 py-2 font-mono text-xs uppercase">GitHub Repo &#8599;</a>`
+        : '';
+      document.getElementById('detail-actions').innerHTML = `<a href="${escapeHtml(item.packageUrl)}" download rel="noopener" onclick="countDownload('${item.id}')" class="bs-btn-gold px-5 py-2 font-mono text-xs uppercase">Download</a>${repoBtn}`;
       const imgs = (item.images || []).filter(u => /^https:\/\//.test(u));
-      document.getElementById('detail-gallery').innerHTML = imgs.length ? `<img src="${escapeHtml(imgs[0])}" alt="" class="w-full max-h-72 object-contain border border-obsidian-700 bg-obsidian-950" />` : '';
+      document.getElementById('detail-gallery').innerHTML = imgs.length
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${imgs.map(u => `<img src="${escapeHtml(u)}" alt="" class="w-full max-h-72 object-contain border border-obsidian-700 bg-obsidian-950" />`).join('')}</div>`
+        : '';
       document.getElementById('detail-modal').classList.remove('hidden');
       await loadReviews();
     };
