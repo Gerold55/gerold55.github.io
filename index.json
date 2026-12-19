@@ -13,11 +13,24 @@
       "sha256": "791b7cc10ccc436de912d8ca6b5d23a681fc4a58f778528bbbc2811966f48fd4",
       "download": "https://krlkhwezglktrrcawjpv.supabase.co/storage/v1/object/public/packages/dc09e281-c456-433c-b4cf-c81b3ad138d7/command-blocks-mxpqj4dq.bsmod",
       "status": "beta",
-      "icon": "https://gerold55.github.io/images/command_block-1.png",
+      "icon": "https://www.blocksmithvoxel.org/images/command_block-1.png",
       "images": [
-        "https://gerold55.github.io/images/command_block-1.png",
-        "https://gerold55.github.io/images/command_block-2.png"
+        "https://www.blocksmithvoxel.org/images/command_block-1.png",
+        "https://www.blocksmithvoxel.org/images/command_block-2.png"
       ]
+    },
+    {
+      "type": "mod",
+      "id": "worldedit",
+      "title": "WorldEdit",
+      "author": "Gerold55",
+      "version": "1.0",
+      "license": "MIT",
+      "description": "Edit the world in boxes: fill, replace, copy and paste, move builds (you see them glide there), turn and mirror them, stack them, undo and redo, save and load schematics. Select with the wand or //pos1 and //pos2. For op",
+      "size": 33167,
+      "sha256": "035c15a4be8ad09843e4b806c4b37eda8e8483c7bbdee41883c6ed28a05b7991",
+      "download": "https://krlkhwezglktrrcawjpv.supabase.co/storage/v1/object/public/packages/dc09e281-c456-433c-b4cf-c81b3ad138d7/worldedit-mxqozspz.bsmod",
+      "status": "complete"
     }
   ]
 }
