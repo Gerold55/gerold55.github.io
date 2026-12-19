@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>BlockSmith Engine &amp; Creator Hub | Open-Source C++20 Voxel Engine</title>
-  <link rel="icon" type="image/x-icon" href="./assets/favicon.ico?v=3" />
+  <link rel="icon" type="image/x-icon" href="./favicon.ico?v=3" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -720,6 +720,20 @@
       </svg>`
     };
 
+    function getFeaturedItem(category) {
+      const candidates = appState.hub.items.filter(
+        i => i.category === category && Array.isArray(i.images) && i.images.some(u => /^https:\/\//.test(u))
+      );
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => {
+        const ra = appState.hub.ratings[a.id]?.avg || 0;
+        const rb = appState.hub.ratings[b.id]?.avg || 0;
+        if (rb !== ra) return rb - ra;
+        return (b.downloads || 0) - (a.downloads || 0);
+      });
+      return candidates[0];
+    }
+
     function renderHomeSections() {
       const heroArt = document.getElementById('home-hero-art');
       if (heroArt) heroArt.innerHTML = SCENE_ART.hero;
@@ -727,26 +741,34 @@
       const worldGrid = document.getElementById('home-world-grid');
       if (worldGrid) {
         const cards = [
-          { tab: 'play', icon: '&#9876;', title: 'Worlds', desc: 'Play published voxel worlds.', art: SCENE_ART.sky },
-          { tab: 'discover', cat: 'mods', icon: '&#128295;', title: 'Mods', desc: 'Expand with Lua 5.4 mods.', art: SCENE_ART.forge },
-          { tab: 'discover', cat: 'textures', icon: '&#127912;', title: 'Texture Packs', desc: 'Give your world a new look.', art: SCENE_ART.altar },
-          { tab: 'discover', cat: 'blueprints', icon: '&#127758;', title: 'Blueprints', desc: 'Explore shared structures.', art: SCENE_ART.bridge }
+          { tab: 'play', cat: 'worlds', icon: '&#9876;', title: 'Worlds', desc: 'Play published voxel worlds.', fallback: SCENE_ART.sky },
+          { tab: 'discover', cat: 'mods', icon: '&#128295;', title: 'Mods', desc: 'Expand with Lua 5.4 mods.', fallback: SCENE_ART.forge },
+          { tab: 'discover', cat: 'textures', icon: '&#127912;', title: 'Texture Packs', desc: 'Give your world a new look.', fallback: SCENE_ART.altar },
+          { tab: 'discover', cat: 'blueprints', icon: '&#127758;', title: 'Blueprints', desc: 'Explore shared structures.', fallback: SCENE_ART.bridge }
         ];
-        worldGrid.innerHTML = cards.map(c => `
-          <button type="button" onclick="${c.cat ? `switchMainTab('discover');filterHubCategory('${c.cat}')` : `switchMainTab('${c.tab}')`}" class="bs-card overflow-hidden text-left flex flex-col group">
-            <div class="h-28 w-full bg-obsidian-950 border-b border-obsidian-700 overflow-hidden">${c.art}</div>
-            <div class="p-3.5 flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <span class="text-gold-400 text-sm mt-0.5">${c.icon}</span>
-                <div class="min-w-0">
-                  <div class="font-mono text-[11px] font-bold uppercase text-white group-hover:text-gold-400 transition">${c.title}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${c.desc}</div>
+        worldGrid.innerHTML = cards.map(c => {
+          const top = getFeaturedItem(c.cat);
+          const topImg = top ? top.images.find(u => /^https:\/\//.test(u)) : '';
+          const artHtml = topImg
+            ? `<img src="${escapeHtml(topImg)}" alt="${escapeHtml(top.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
+            : c.fallback;
+          const subText = top ? `Featured: ${escapeHtml(top.title)}` : c.desc;
+          return `
+            <button type="button" onclick="${c.cat === 'worlds' ? `switchMainTab('play')` : `switchMainTab('discover');filterHubCategory('${c.cat}')`}" class="bs-card overflow-hidden text-left flex flex-col group">
+              <div class="h-28 w-full bg-obsidian-950 border-b border-obsidian-700 overflow-hidden">${artHtml}</div>
+              <div class="p-3.5 flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="text-gold-400 text-sm mt-0.5">${c.icon}</span>
+                  <div class="min-w-0">
+                    <div class="font-mono text-[11px] font-bold uppercase text-white group-hover:text-gold-400 transition">${c.title}</div>
+                    <div class="text-[11px] text-slate-400 truncate">${subText}</div>
+                  </div>
                 </div>
+                <span class="text-slate-500 group-hover:text-gold-400 text-xs">&rsaquo;</span>
               </div>
-              <span class="text-slate-500 group-hover:text-gold-400 text-xs">&rsaquo;</span>
-            </div>
-          </button>
-        `).join('');
+            </button>
+          `;
+        }).join('');
       }
     }
 
@@ -967,6 +989,7 @@
           description: row.description || `A BlockSmith ${row.category} package.`
         }));
       }
+      renderHomeSections();
       renderLiveCounts();
       renderPlayWorlds();
     }
@@ -1370,7 +1393,7 @@
           repo_url: repoUrl || '', release_tag: releaseTag || '',
           packageUrl, sha256: sha256Hash, downloads: 0, images: imageUrls, status, description
         });
-        closePublishModal(); e.target.reset(); renderHubItems(); renderPlayWorlds(); renderLiveCounts(); renderUserPublishedCreations();
+        closePublishModal(); e.target.reset(); renderHomeSections(); renderHubItems(); renderPlayWorlds(); renderLiveCounts(); renderUserPublishedCreations();
         showToast(`Published "${title}".`, 'success');
       } catch (err) { showToast(err.message || 'Failed to publish.', 'amber'); }
       finally { submitBtn.disabled = false; submitBtn.textContent = 'Publish Creation'; }
@@ -1448,7 +1471,7 @@
         const { error: upErr } = await supabaseClient.from('creations').update(patch).eq('id', item.id);
         if (upErr) throw upErr;
         Object.assign(item, patch, { repo_url: repoUrl || '', release_tag: releaseTag || '' });
-        closeEditModal(); renderHubItems(); renderPlayWorlds(); renderUserPublishedCreations(); showToast('Saved.', 'success');
+        closeEditModal(); renderHomeSections(); renderHubItems(); renderPlayWorlds(); renderUserPublishedCreations(); showToast('Saved.', 'success');
       } catch (err) { showToast(err.message || 'Could not save.', 'amber'); }
       finally { btn.disabled = false; }
     };
@@ -1458,7 +1481,7 @@
       const { error } = await supabaseClient.from('creations').delete().eq('id', item.id);
       if (error) { showToast(error.message, 'amber'); return; }
       appState.hub.items = appState.hub.items.filter(i => i.id !== item.id);
-      closeEditModal(); renderHubItems(); renderPlayWorlds(); renderLiveCounts(); renderUserPublishedCreations(); showToast('Deleted.', 'success');
+      closeEditModal(); renderHomeSections(); renderHubItems(); renderPlayWorlds(); renderLiveCounts(); renderUserPublishedCreations(); showToast('Deleted.', 'success');
     };
 
     const STATUS_INFO = { wip: { label: 'WIP' }, beta: { label: 'Beta' }, complete: { label: 'Complete' } };
@@ -1521,7 +1544,7 @@
       }
       const body = document.getElementById('review-body').value.trim();
       const q = detailState.mine ? supabaseClient.from('reviews').update({ rating: detailState.rating, body }).eq('id', detailState.mine.id) : supabaseClient.from('reviews').insert({ creation_id: detailState.id, user_id: appState.user.id, rating: detailState.rating, body });
-      await q; showToast('Review saved.', 'success'); await loadReviews();
+      await q; showToast('Review saved.', 'success'); await loadReviews(); await fetchRatings(); renderHomeSections();
     };
     function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
